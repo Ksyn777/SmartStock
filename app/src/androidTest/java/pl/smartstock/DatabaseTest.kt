@@ -50,4 +50,38 @@ class DatabaseTest {
             context.deleteDatabase(name)
         }
     }
+    @Test fun productCrudAndPersistence() {
+        val name = "test_crud_stock.db"
+        context.deleteDatabase(name)
+        try {
+            StockDatabase(context, name).use { db ->
+                db.save(Product(name = "Ryż", quantity = 2.0, minimum = 1.0,
+                    barcode = "5901234123457", unit = "kg", expiry = "2027-01-15"))
+                assertEquals(1, db.products().size)
+            }
+            StockDatabase(context, name).use { db ->
+                val product = db.products().single()
+                assertEquals("Ryż", product.name)
+                assertEquals("5901234123457", product.barcode)
+                assertEquals("2027-01-15", product.expiry)
+                db.save(product.copy(name = "Ryż biały", quantity = 0.5))
+            }
+            StockDatabase(context, name).use { db ->
+                val product = db.products().single()
+                assertEquals("Ryż biały", product.name)
+                assertEquals(0.5, product.quantity, 0.0)
+                db.delete(product)
+            }
+            StockDatabase(context, name).use { db ->
+                assertTrue(db.products().isEmpty())
+                val history = db.history()
+                assertEquals(3, history.size)
+                assertTrue(history[0].description.startsWith("Usunięto"))
+                assertTrue(history[1].description.startsWith("Edycja"))
+                assertTrue(history[2].description.startsWith("Dodano"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
 }
