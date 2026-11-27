@@ -40,7 +40,7 @@ fun StockApp(model: StockViewModel) {
     BackHandler(!model.showWelcome && model.screen != "home") {
         model.navigate(if (model.screen == "form") "products" else "home")
     }
-    MaterialTheme(colorScheme = lightColorScheme(
+    MaterialTheme(typography = SmartStockTypography, colorScheme = lightColorScheme(
         primary = Ink, onPrimary = Color.White, secondaryContainer = Green,
         background = Color.White, surface = Color.White, onSurface = Ink,
         surfaceVariant = Paper, onSurfaceVariant = Muted, outline = Color(0xFF8A948E),
