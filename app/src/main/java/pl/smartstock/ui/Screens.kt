@@ -28,7 +28,11 @@ fun HomeScreen(products: List<Product>, model: StockViewModel) {
             StockCard(Green) {
                 Text("Produkty w magazynie")
                 Text(products.size.toString(), fontSize = 48.sp, fontWeight = FontWeight.Bold)
-                Text("Łącznie ${products.sumOf { it.quantity.toLong() }} sztuk")
+                if (products.isEmpty()) Text("Brak produktów")
+                products.groupBy { it.unit }.forEach { (unit, items) ->
+                    val total = kotlin.math.round(items.sumOf { it.quantity } * 1000) / 1000
+                    Text("Łącznie ${formatAmount(total)} $unit")
+                }
                 Button(onClick = { model.openForm() }, enabled = !model.busy) {
                     Text("+ Dodaj produkt")
                 }
@@ -58,7 +62,7 @@ fun HomeScreen(products: List<Product>, model: StockViewModel) {
             items((low + soon).distinctBy { it.id }) { product ->
                 StockCard(Paper) {
                     Text(product.name, fontWeight = FontWeight.Bold)
-                    if (product.isLow()) Text("Niski stan: ${product.quantity} szt.")
+                    if (product.isLow()) Text("Niski stan: ${formatAmount(product.quantity)} ${product.unit}")
                     if (product.expiresSoon()) Text("Sprawdź termin: ${product.expiry}")
                     TextButton(onClick = { model.openForm(product) }, enabled = !model.busy) {
                         Text("Zobacz produkt")
@@ -92,14 +96,14 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
         items(filtered, key = { it.id }) { product ->
             StockCard(if (product.isLow()) Pink else Paper) {
                 Text(product.name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Text("Minimum: ${product.minimum} szt.")
+                Text("Minimum: ${formatAmount(product.minimum)} ${product.unit}")
                 if (product.expiry.isNotBlank()) Text("Ważne do: ${product.expiry}")
                 if (product.isLow()) Text("Niski stan")
                 Row(verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { model.changeQuantity(product, -1) },
                         enabled = !model.busy && product.quantity > 0) { Text("−") }
-                    Text("${product.quantity}", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                    Text("${formatAmount(product.quantity)} ${product.unit}", fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     OutlinedButton(onClick = { model.changeQuantity(product, 1) },
                         enabled = !model.busy) { Text("+") }
                 }

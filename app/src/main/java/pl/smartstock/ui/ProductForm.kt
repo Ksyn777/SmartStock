@@ -1,5 +1,7 @@
 package pl.smartstock.ui
 
+import android.app.DatePickerDialog
+import java.time.LocalDate
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,11 +16,13 @@ import androidx.compose.ui.unit.dp
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import pl.smartstock.StockViewModel
 import pl.smartstock.data.Product
+import pl.smartstock.data.units
 
 @Composable
 fun ProductForm(model: StockViewModel, products: List<Product>) {
     val context = LocalContext.current
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var unitMenu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onClick = { model.navigate("products") }, enabled = !model.busy) { Text("‹ Wróć") }
@@ -44,15 +48,49 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
             OutlinedButton(onClick = { model.lookup(model.barcode.trim()) },
                 enabled = !model.busy, modifier = Modifier.weight(1f)) { Text("Pobierz nazwę") }
         }
-        OutlinedTextField(model.quantity, { model.quantity = it }, label = { Text("Ilość (szt.)") },
+        Text("Jednostka miary")
+        Box(Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy,
+                modifier = Modifier.fillMaxWidth()) {
+                Text("${model.unit}  ▾")
+            }
+            DropdownMenu(expanded = unitMenu, onDismissRequest = { unitMenu = false }) {
+                units.forEach { unit ->
+                    DropdownMenuItem(text = { Text(unit) }, onClick = {
+                        model.unit = unit
+                        unitMenu = false
+                    })
+                }
+            }
+        }
+        OutlinedTextField(model.quantity, { model.quantity = it }, label = { Text("Ilość (${model.unit})") },
             enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        OutlinedTextField(model.minimum, { model.minimum = it }, label = { Text("Stan minimalny") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        OutlinedTextField(model.minimum, { model.minimum = it }, label = { Text("Stan minimalny (${model.unit})") },
             enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        OutlinedTextField(model.expiry, { model.expiry = it }, label = { Text("Data ważności") },
-            placeholder = { Text("RRRR-MM-DD") }, supportingText = { Text("Można zostawić puste") },
-            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        Text("Data ważności (opcjonalna)")
+        OutlinedButton(
+            onClick = {
+                val date = if (model.expiry.isBlank()) LocalDate.now() else LocalDate.parse(model.expiry)
+                DatePickerDialog(
+                    context,
+                    { _, year, month, day ->
+                        model.expiry = LocalDate.of(year, month + 1, day).toString()
+                    },
+                    date.year, date.monthValue - 1, date.dayOfMonth
+                ).show()
+            },
+            enabled = !model.busy,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (model.expiry.isBlank()) "Wybierz datę z kalendarza" else model.expiry)
+        }
+        if (model.expiry.isNotBlank()) {
+            TextButton(onClick = { model.expiry = "" }, enabled = !model.busy) {
+                Text("Usuń datę")
+            }
+        }
         Button(onClick = model::save, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
             Text("Zapisz")
         }

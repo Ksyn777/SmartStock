@@ -5,38 +5,27 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class StockDatabase(context: Context) : SQLiteOpenHelper(context, "stock.db", null, 1) {
+class StockDatabase(context: Context, name: String = "stock.db") : SQLiteOpenHelper(context, name, null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("""
-            CREATE TABLE products (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                barcode TEXT NOT NULL,
-                quantity INTEGER NOT NULL CHECK(quantity >= 0),
-                minimum INTEGER NOT NULL CHECK(minimum >= 0),
-                expiry TEXT NOT NULL
-            )
-        """.trimIndent())
-        db.execSQL("""
-            CREATE TABLE history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                product_name TEXT NOT NULL,
-                description TEXT NOT NULL,
-                date INTEGER NOT NULL
-            )
-        """.trimIndent())
+        createProductsTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Pierwsza wersja bazy, migracje będą dodawane przy zmianach tabel.
+        if (oldVersion < 2) {
+            // Zachowujemy produkty z pierwszej wersji bazy.
+            db.execSQL("ALTER TABLE products RENAME TO old_products")
+            createProductsTable(db)
+            db.execSQL("INSERT INTO products (id,name,barcode,quantity,minimum,expiry) SELECT id,name,barcode,quantity,minimum,expiry FROM old_products")
+            db.execSQL("DROP TABLE old_products")
+        }
     }
 
     fun products(): List<Product> {
         val result = mutableListOf<Product>()
-        readableDatabase.rawQuery("SELECT id,name,barcode,quantity,minimum,expiry FROM products ORDER BY name COLLATE NOCASE", null).use { cursor ->
+        readableDatabase.rawQuery("SELECT id,name,barcode,quantity,minimum,expiry,unit FROM products ORDER BY name COLLATE NOCASE", null).use { cursor ->
             while (cursor.moveToNext()) {
                 result.add(Product(cursor.getLong(0), cursor.getString(1), cursor.getString(2),
-                    cursor.getInt(3), cursor.getInt(4), cursor.getString(5)))
+                    cursor.getDouble(3), cursor.getDouble(4), cursor.getString(5), cursor.getString(6)))
             }
         }
         return result
@@ -58,6 +47,7 @@ class StockDatabase(context: Context) : SQLiteOpenHelper(context, "stock.db", nu
         put("quantity", product.quantity)
         put("minimum", product.minimum)
         put("expiry", product.expiry)
+        put("unit", product.unit)
     }
 
     private fun log(db: SQLiteDatabase, name: String, description: String) {
@@ -74,11 +64,11 @@ class StockDatabase(context: Context) : SQLiteOpenHelper(context, "stock.db", nu
         try {
             if (product.id == 0L) {
                 db.insertOrThrow("products", null, values(product))
-                log(db, product.name, "Dodano produkt: ${product.quantity} szt.")
+                log(db, product.name, "Dodano produkt: ${formatAmount(product.quantity)} ${product.unit}")
             } else {
                 val old = products().first { it.id == product.id }
                 check(db.update("products", values(product), "id = ?", arrayOf(product.id.toString())) == 1)
-                log(db, product.name, "Edycja: ${old.quantity} → ${product.quantity} szt.")
+                log(db, product.name, "Edycja: ${formatAmount(old.quantity)} ${old.unit} → ${formatAmount(product.quantity)} ${product.unit}")
             }
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }

@@ -32,6 +32,7 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
     var quantity by mutableStateOf("1")
     var minimum by mutableStateOf("1")
     var expiry by mutableStateOf("")
+    var unit by mutableStateOf("szt.")
     var editingId by mutableStateOf(0L)
         private set
     var busy by mutableStateOf(false)
@@ -58,9 +59,10 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
         editingId = product?.id ?: 0
         name = product?.name ?: ""
         barcode = product?.barcode ?: ""
-        quantity = product?.quantity?.toString() ?: "1"
-        minimum = product?.minimum?.toString() ?: "1"
+        quantity = product?.quantity?.let(::formatAmount) ?: "1"
+        minimum = product?.minimum?.let(::formatAmount) ?: "1"
         expiry = product?.expiry ?: ""
+        unit = product?.unit ?: "szt."
         navigate("form")
     }
 
@@ -93,7 +95,7 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
 
     fun save() {
         if (busy) return
-        val error = validateProduct(name.trim(), quantity, minimum, expiry.trim())
+        val error = validateProduct(name.trim(), quantity, minimum, expiry.trim(), unit)
         if (error != null) {
             message = error
             return
@@ -103,7 +105,7 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val product = Product(editingId, name.trim(), barcode.trim(),
-            quantity.toInt(), minimum.toInt(), expiry.trim())
+            parseAmount(quantity, unit)!!, parseAmount(minimum, unit)!!, expiry.trim(), unit)
         runTask("Nie udało się zapisać produktu. Odśwież listę.") {
             withContext(Dispatchers.IO) { database.save(product) }
             loadData()
@@ -118,13 +120,13 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun changeQuantity(product: Product, change: Int) {
-        val newQuantity = product.quantity.toLong() + change
-        if (newQuantity !in 0L..Int.MAX_VALUE.toLong()) {
+        val newQuantity = product.quantityAfterChange(change)
+        if (newQuantity !in 0.0..1000000000.0) {
             message = "Nie można zmienić ilości"
             return
         }
         runTask("Nie udało się zmienić ilości") {
-            withContext(Dispatchers.IO) { database.save(product.copy(quantity = newQuantity.toInt())) }
+            withContext(Dispatchers.IO) { database.save(product.copy(quantity = newQuantity)) }
             loadData()
         }
     }

@@ -15,7 +15,9 @@ Na Windows można też użyć `gradlew.bat assembleDebug`. APK powstaje w `app/b
 ## Funkcje
 
 - Dodawanie, edycja i usuwanie produktów.
-- Zmiana ilości przyciskami + i -.
+- Zmiana ilości przyciskami + i - (0,1 kg/l lub 1 dla pozostałych jednostek).
+- Jednostki: szt., kg, g, l, ml, opak. Ilości ułamkowe dla miar wagi i objętości.
+- Wybór daty ważności z kalendarza.
 - Wyszukiwanie po nazwie lub kodzie.
 - Skanowanie kodu i pobieranie nazwy z Open Food Facts.
 - Historia zmian, ostrzeżenia o niskim stanie i terminach do 3 dni (także po terminie).
