@@ -24,7 +24,8 @@ class NavigationTest {
             rule.onAllNodes(hasText("Ustawienia") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("Ustawienia").performClick()
-        rule.onNodeWithText("Pokaż ponownie").performScrollTo().performClick()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Pokaż ponownie"))
+        rule.onNodeWithText("Pokaż ponownie").performClick()
         rule.onNodeWithText("Zacznij używać").assertIsDisplayed().performClick()
         rule.onNodeWithText("+ Dodaj produkt").assertExists()
     }

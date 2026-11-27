@@ -74,7 +74,7 @@ fun StockApp(model: StockViewModel) {
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).imePadding(),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.widthIn(max = if (model.screen == "form") 720.dp else 960.dp).fillMaxWidth().weight(1f)
+                Column(Modifier.widthIn(max = if (model.showWelcome) 520.dp else if (model.screen == "form") 720.dp else 960.dp).fillMaxWidth().weight(1f)
                     .padding(horizontal = 20.dp)) {
                     Spacer(Modifier.height(14.dp))
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
