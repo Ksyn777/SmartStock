@@ -1,0 +1,79 @@
+package pl.smartstock.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import pl.smartstock.StockViewModel
+import pl.smartstock.data.Product
+
+@Composable
+fun ProductForm(model: StockViewModel, products: List<Product>) {
+    val context = LocalContext.current
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TextButton(onClick = { model.navigate("products") }, enabled = !model.busy) { Text("‹ Wróć") }
+        PageTitle(if (model.editingId == 0L) "Nowy produkt" else "Edycja produktu",
+            "Uzupełnij informacje o produkcie")
+        OutlinedTextField(model.name, { model.name = it }, label = { Text("Nazwa") },
+            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(model.barcode, { model.barcode = it }, label = { Text("Kod kreskowy") },
+            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    GmsBarcodeScanning.getClient(context).startScan()
+                        .addOnSuccessListener { result ->
+                            result.rawValue?.let { model.lookup(it) }
+                                ?: run { model.message = "Nie udało się odczytać kodu" }
+                        }
+                        .addOnFailureListener { model.message = "Skaner jest niedostępny. Wpisz kod ręcznie." }
+                },
+                enabled = !model.busy, modifier = Modifier.weight(1f)
+            ) { Text("Skanuj") }
+            OutlinedButton(onClick = { model.lookup(model.barcode.trim()) },
+                enabled = !model.busy, modifier = Modifier.weight(1f)) { Text("Pobierz nazwę") }
+        }
+        OutlinedTextField(model.quantity, { model.quantity = it }, label = { Text("Ilość (szt.)") },
+            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        OutlinedTextField(model.minimum, { model.minimum = it }, label = { Text("Stan minimalny") },
+            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        OutlinedTextField(model.expiry, { model.expiry = it }, label = { Text("Data ważności") },
+            placeholder = { Text("RRRR-MM-DD") }, supportingText = { Text("Można zostawić puste") },
+            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Button(onClick = model::save, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
+            Text("Zapisz")
+        }
+        if (model.editingId != 0L) {
+            OutlinedButton(onClick = { confirmDelete = true }, enabled = !model.busy,
+                modifier = Modifier.fillMaxWidth()) { Text("Usuń produkt") }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Usunąć produkt?") },
+            text = { Text("Produkt zniknie z listy, ale historia zostanie.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    products.find { it.id == model.editingId }?.let { model.delete(it) }
+                }) { Text("Usuń") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Anuluj") } }
+        )
+    }
+}
