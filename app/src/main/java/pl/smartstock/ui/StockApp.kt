@@ -3,7 +3,6 @@ package pl.smartstock.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -23,12 +22,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.smartstock.StockViewModel
 
 val Ink = Color(0xFF202321)
-val Green = Color(0xFFDCECE1)
-val Lilac = Color(0xFFE8E9F9)
-val Pink = Color(0xFFF8E6EC)
+val Green = Color(0xFFDDEDE1)
+val Lilac = Color(0xFFECEBFA)
+val Pink = Color(0xFFF9E5EB)
 val Paper = Color(0xFFF5F6F5)
 val Muted = Color(0xFF59635E)
-val Line = Color(0xFFE1E6E2)
+val Line = Color(0xFFDEE3DF)
 val Blue = Color(0xFFE4EFF3)
 
 @Composable
@@ -48,6 +47,7 @@ fun StockApp(model: StockViewModel) {
             containerColor = Color.White,
             bottomBar = {
                 if (model.screen != "form") {
+                    Column {
                     HorizontalDivider(color = Line)
                     NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
                         val screens = listOf("home", "products", "history", "settings")
@@ -65,14 +65,15 @@ fun StockApp(model: StockViewModel) {
                             )
                         }
                     }
+                    }
                 }
             }
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).imePadding(),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.widthIn(max = if (model.screen == "form") 720.dp else 960.dp).fillMaxWidth().weight(1f)
-                    .padding(horizontal = 24.dp)) {
-                    Spacer(Modifier.height(22.dp))
+                    .padding(horizontal = 20.dp)) {
+                    Spacer(Modifier.height(14.dp))
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (model.message.isNotBlank()) {
                         StockCard(Paper) { Text(model.message, color = Ink) }
@@ -92,35 +93,35 @@ fun StockApp(model: StockViewModel) {
 }
 
 @Composable
-fun PageTitle(title: String, subtitle: String) {
-    Text(title, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
+fun PageTitle(title: String, subtitle: String, bottomSpace: Int = 18) {
+    Text(title, fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
     Spacer(Modifier.height(4.dp))
-    Text(subtitle, color = Muted, fontSize = 15.sp)
-    Spacer(Modifier.height(24.dp))
+    Text(subtitle, color = Muted, fontSize = 14.sp, lineHeight = 20.sp)
+    Spacer(Modifier.height(bottomSpace.dp))
 }
 
 @Composable
-fun StockCard(color: Color, content: @Composable ColumnScope.() -> Unit) {
+fun StockCard(color: Color, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         border = if (color == Color.White) BorderStroke(1.dp, Line) else null,
         colors = CardDefaults.cardColors(containerColor = color, contentColor = Ink)
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        Column(Modifier.padding(padding.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
             content = content)
     }
 }
 
 @Composable
 fun SectionTitle(title: String) {
-    Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+    Text(title, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
 fun SmallLabel(label: String, color: Color = Paper) {
     Surface(color = color, shape = RoundedCornerShape(50)) {
-        Text(label, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        Text(label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
 }
