@@ -8,6 +8,28 @@ import android.database.sqlite.SQLiteOpenHelper
 class StockDatabase(context: Context, name: String = "stock.db") : SQLiteOpenHelper(context, name, null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
         createProductsTable(db)
+        db.execSQL("""
+            CREATE TABLE history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_name TEXT NOT NULL,
+                description TEXT NOT NULL,
+                date INTEGER NOT NULL
+            )
+        """.trimIndent())
+    }
+
+    private fun createProductsTable(db: SQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE products (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                barcode TEXT NOT NULL,
+                quantity REAL NOT NULL CHECK(quantity >= 0),
+                minimum REAL NOT NULL CHECK(minimum >= 0),
+                expiry TEXT NOT NULL,
+                unit TEXT NOT NULL DEFAULT 'szt.'
+            )
+        """.trimIndent())
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
