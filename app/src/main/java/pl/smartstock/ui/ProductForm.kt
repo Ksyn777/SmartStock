@@ -3,6 +3,12 @@ package pl.smartstock.ui
 import android.app.DatePickerDialog
 import java.time.LocalDate
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,14 +30,20 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var unitMenu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
         TextButton(onClick = { model.navigate("products") }, enabled = !model.busy) { Text("‹ Wróć") }
         PageTitle(if (model.editingId == 0L) "Nowy produkt" else "Edycja produktu",
             "Uzupełnij informacje o produkcie")
+        StockCard(Paper) {
+        SectionTitle("Informacje o produkcie")
         OutlinedTextField(model.name, { model.name = it }, label = { Text("Nazwa") },
-            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
+            enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White, unfocusedBorderColor = Line))
         OutlinedTextField(model.barcode, { model.barcode = it }, label = { Text("Kod kreskowy") },
             enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White, unfocusedBorderColor = Line),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
@@ -48,11 +60,16 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
             OutlinedButton(onClick = { model.lookup(model.barcode.trim()) },
                 enabled = !model.busy, modifier = Modifier.weight(1f)) { Text("Pobierz nazwę") }
         }
-        Text("Jednostka miary")
+        }
+        StockCard(Paper) {
+        SectionTitle("Stan magazynowy")
+        Text("Jednostka miary", color = Muted)
         Box(Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy,
                 modifier = Modifier.fillMaxWidth()) {
-                Text("${model.unit}  ▾")
+                Text(model.unit)
+                Spacer(Modifier.width(8.dp))
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Rozwiń jednostki")
             }
             DropdownMenu(expanded = unitMenu, onDismissRequest = { unitMenu = false }) {
                 units.forEach { unit ->
@@ -65,11 +82,18 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
         }
         OutlinedTextField(model.quantity, { model.quantity = it }, label = { Text("Ilość (${model.unit})") },
             enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White, unfocusedBorderColor = Line),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         OutlinedTextField(model.minimum, { model.minimum = it }, label = { Text("Stan minimalny (${model.unit})") },
             enabled = !model.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White, unfocusedBorderColor = Line),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-        Text("Data ważności (opcjonalna)")
+        }
+        StockCard(Blue) {
+        SectionTitle("Data ważności")
+        Text("Pole opcjonalne", color = Muted)
         OutlinedButton(
             onClick = {
                 val date = if (model.expiry.isBlank()) LocalDate.now() else LocalDate.parse(model.expiry)
@@ -84,6 +108,8 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
             enabled = !model.busy,
             modifier = Modifier.fillMaxWidth()
         ) {
+            Icon(Icons.Default.DateRange, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
             Text(if (model.expiry.isBlank()) "Wybierz datę z kalendarza" else model.expiry)
         }
         if (model.expiry.isNotBlank()) {
@@ -91,11 +117,13 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                 Text("Usuń datę")
             }
         }
-        Button(onClick = model::save, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
+        }
+        Button(onClick = model::save, enabled = !model.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
             Text("Zapisz")
         }
         if (model.editingId != 0L) {
             OutlinedButton(onClick = { confirmDelete = true }, enabled = !model.busy,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth()) { Text("Usuń produkt") }
         }
         Spacer(Modifier.height(16.dp))
