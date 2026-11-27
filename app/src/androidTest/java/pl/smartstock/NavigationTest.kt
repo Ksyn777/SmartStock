@@ -24,4 +24,11 @@ class NavigationTest {
         rule.onNodeWithText("Zapisz").performClick()
         rule.onNodeWithText("Podaj nazwę produktu").assertExists()
     }
+    @Test fun lowStockShortcut() {
+        rule.waitUntil(10000) {
+            rule.onAllNodes(hasText("+ Dodaj produkt") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Niski stan").performClick()
+        rule.onNode(hasText("Niski stan") and isSelected()).assertExists()
+    }
 }

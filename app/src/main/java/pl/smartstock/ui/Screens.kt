@@ -6,12 +6,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
 import java.time.ZoneId
 import java.time.Instant
-import java.time.DayOfWeek
 import java.time.format.TextStyle
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -74,7 +74,8 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
                     Text(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("pl", "PL"))),
                         color = Muted, fontSize = 13.sp)
                 }
-                IconButton(onClick = { model.navigate("settings") }, enabled = !model.busy) {
+                IconButton(onClick = { model.navigate("settings") }, enabled = !model.busy,
+                    modifier = Modifier.semantics { contentDescription = "Otwórz ustawienia" }) {
                     RoundIcon(Icons.Default.Settings, Paper, 44)
                 }
             }
@@ -272,7 +273,8 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { PageTitle("Produkty", "Twój magazyn • ${products.size} produktów", 8) }
-                    IconButton(onClick = { model.refresh() }, enabled = !model.busy) {
+                    IconButton(onClick = { model.refresh() }, enabled = !model.busy,
+                        modifier = Modifier.semantics { contentDescription = "Odśwież listę" }) {
                         RoundIcon(Icons.Default.Refresh, Paper, 44)
                     }
                 }
@@ -356,7 +358,8 @@ fun ProductCard(product: Product, model: StockViewModel) {
             Surface(color = Paper, shape = RoundedCornerShape(50)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { model.changeQuantity(product, -1) },
-                        enabled = !model.busy && product.quantity > 0) { Text("−", fontSize = 24.sp) }
+                        enabled = !model.busy && product.quantity > 0,
+                        modifier = Modifier.semantics { contentDescription = "Zmniejsz ilość" }) { Text("−", fontSize = 24.sp) }
                     FilledIconButton(onClick = { model.changeQuantity(product, 1) },
                         enabled = !model.busy) { Icon(Icons.Default.Add, contentDescription = "Zwiększ ilość") }
                 }
@@ -367,9 +370,11 @@ fun ProductCard(product: Product, model: StockViewModel) {
                 fontSize = 12.sp, modifier = Modifier.weight(1f))
             SmallLabel(if (product.isLow()) "Niski stan" else "W normie", if (product.isLow()) Pink else Green)
         }
-        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(7.dp)
-            .clip(RoundedCornerShape(50)), color = accent, trackColor = Paper)
-        Text("Skala: 2 × stan minimalny", color = Muted, fontSize = 10.sp)
+        if (target > 0) {
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(7.dp)
+                .clip(RoundedCornerShape(50)), color = accent, trackColor = Paper)
+            Text("Skala zapasu: 0–${formatAmount(target)} ${product.unit}", color = Muted, fontSize = 11.sp)
+        }
         HorizontalDivider(color = Line)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.DateRange, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
