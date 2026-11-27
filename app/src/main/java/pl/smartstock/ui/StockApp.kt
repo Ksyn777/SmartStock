@@ -12,6 +12,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,6 +34,8 @@ val Blue = Color(0xFFE4EFF3)
 val Forest = Color(0xFF32654D)
 val Purple = Color(0xFF8886C5)
 val Rose = Color(0xFFC77991)
+val ActionShape = RoundedCornerShape(10.dp)
+val LocalWideLayout = staticCompositionLocalOf { false }
 
 @Composable
 fun StockApp(model: StockViewModel) {
@@ -40,7 +44,9 @@ fun StockApp(model: StockViewModel) {
     BackHandler(!model.showWelcome && model.screen != "home") {
         model.navigate(if (model.screen == "form") "products" else "home")
     }
-    MaterialTheme(typography = SmartStockTypography, colorScheme = lightColorScheme(
+    MaterialTheme(typography = SmartStockTypography,
+        shapes = Shapes(extraSmall = RoundedCornerShape(6.dp), small = ActionShape, medium = RoundedCornerShape(12.dp), large = RoundedCornerShape(16.dp), extraLarge = RoundedCornerShape(20.dp)),
+        colorScheme = lightColorScheme(
         primary = Ink, onPrimary = Color.White, secondaryContainer = Green,
         background = Color.White, surface = Color.White, onSurface = Ink,
         surfaceVariant = Paper, onSurfaceVariant = Muted, outline = Color(0xFF8A948E),
@@ -50,9 +56,9 @@ fun StockApp(model: StockViewModel) {
             containerColor = Color.White,
             bottomBar = {
                 if (model.screen != "form" && !model.showWelcome) {
-                    Column {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     HorizontalDivider(color = Line)
-                    NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
+                    NavigationBar(modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth(), containerColor = Color.White, tonalElevation = 0.dp) {
                         val screens = listOf("home", "products", "history", "settings")
                         val labels = listOf("Start", "Produkty", "Historia", "Ustawienia")
                         val icons = listOf(Icons.Default.Home, Icons.Default.List,
@@ -72,11 +78,18 @@ fun StockApp(model: StockViewModel) {
                 }
             }
         ) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).imePadding(),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.widthIn(max = if (model.showWelcome) 520.dp else if (model.screen == "form") 720.dp else 960.dp).fillMaxWidth().weight(1f)
-                    .padding(horizontal = 20.dp)) {
-                    Spacer(Modifier.height(14.dp))
+            BoxWithConstraints(Modifier.fillMaxSize().padding(padding).imePadding()) {
+                val wide = maxWidth >= 700.dp
+                val contentWidth = when {
+                    model.showWelcome -> 940.dp
+                    model.screen == "form" -> 900.dp
+                    model.screen == "history" || model.screen == "settings" -> 760.dp
+                    else -> 1100.dp
+                }
+                CompositionLocalProvider(LocalWideLayout provides wide) {
+                Column(Modifier.align(Alignment.TopCenter).widthIn(max = contentWidth).fillMaxWidth().fillMaxHeight()
+                    .padding(horizontal = if (wide) 32.dp else 20.dp)) {
+                    Spacer(Modifier.height(if (wide) 26.dp else 16.dp))
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (model.message.isNotBlank()) {
                         StockCard(Paper) { Text(model.message, color = Ink) }
@@ -92,6 +105,7 @@ fun StockApp(model: StockViewModel) {
                         "settings" -> SettingsScreen(model)
                     }
                 }
+                }
             }
         }
     }
@@ -99,9 +113,9 @@ fun StockApp(model: StockViewModel) {
 
 @Composable
 fun PageTitle(title: String, subtitle: String, bottomSpace: Int = 18) {
-    Text(title, fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
-    Spacer(Modifier.height(4.dp))
-    Text(subtitle, color = Muted, fontSize = 14.sp, lineHeight = 20.sp)
+    Text(title, fontSize = if (LocalWideLayout.current) 36.sp else 32.sp, lineHeight = if (LocalWideLayout.current) 44.sp else 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
+    Spacer(Modifier.height(6.dp))
+    Text(subtitle, color = Muted, fontSize = 15.sp, lineHeight = 22.sp)
     Spacer(Modifier.height(bottomSpace.dp))
 }
 
@@ -109,11 +123,11 @@ fun PageTitle(title: String, subtitle: String, bottomSpace: Int = 18) {
 fun StockCard(color: Color, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(16.dp),
         border = if (color == Color.White) BorderStroke(1.dp, Line) else null,
         colors = CardDefaults.cardColors(containerColor = color, contentColor = Ink)
     ) {
-        Column(Modifier.padding(padding.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        Column(Modifier.padding(padding.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
             content = content)
     }
 }
@@ -125,7 +139,7 @@ fun SectionTitle(title: String) {
 
 @Composable
 fun SmallLabel(label: String, color: Color = Paper) {
-    Surface(color = color, shape = RoundedCornerShape(50)) {
+    Surface(color = color, shape = RoundedCornerShape(7.dp)) {
         Text(label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
     }
