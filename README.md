@@ -5,7 +5,7 @@ Aplikacja na Androida do zarządzania produktami w magazynie lub spiżarni.
 ## Uruchomienie
 
 1. Pobierz repozytorium i otwórz folder SmartStock w Android Studio.
-2. W SDK Manager zainstaluj Android SDK 37. Gradle używa JDK 17 lub nowszego.
+2. W SDK Manager zainstaluj Android SDK 36. Gradle używa JDK 17 lub nowszego.
 3. Poczekaj na synchronizację Gradle.
 4. Wybierz telefon lub emulator z Google Play Services i kliknij Run.
 5. Skaner Google może potrzebować internetu przy pierwszym uruchomieniu.
