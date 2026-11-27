@@ -21,7 +21,7 @@ class NavigationTest {
             rule.onAllNodes(hasText("+ Dodaj produkt") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithText("+ Dodaj produkt").performClick()
-        rule.onNodeWithText("Zapisz").performScrollTo().performClick()
+        rule.onNodeWithText("Zapisz").performClick()
         rule.onNodeWithText("Podaj nazwę produktu").assertExists()
     }
 }
