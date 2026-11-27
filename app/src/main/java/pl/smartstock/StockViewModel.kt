@@ -98,6 +98,10 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
             message = error
             return
         }
+        if (barcode.isNotBlank() && !barcode.trim().matches(Regex("[0-9]{8,14}"))) {
+            message = "Podaj poprawny kod kreskowy lub zostaw pole puste"
+            return
+        }
         val product = Product(editingId, name.trim(), barcode.trim(),
             quantity.toInt(), minimum.toInt(), expiry.trim())
         runTask("Nie udało się zapisać produktu. Odśwież listę.") {
@@ -133,7 +137,15 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
         }
         barcode = code
         runTask("Nie udało się pobrać produktu z internetu. Możesz wpisać nazwę ręcznie.") {
-            val response = api.findProduct(code)
+            val response = try {
+                api.findProduct(code)
+            } catch (e: retrofit2.HttpException) {
+                if (e.code() == 404) {
+                    message = "Brak produktu w API. Wpisz nazwę ręcznie."
+                    return@runTask
+                }
+                throw e
+            }
             val found = response.product?.product_name_pl?.takeIf { it.isNotBlank() }
                 ?: response.product?.product_name
             if (response.status == 1 && !found.isNullOrBlank()) {
