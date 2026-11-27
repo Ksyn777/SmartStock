@@ -27,6 +27,8 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
     var screen by mutableStateOf("home")
         private set
     var search by mutableStateOf("")
+    var productFilter by mutableStateOf("Wszystkie")
+    var sortByQuantity by mutableStateOf(false)
     var name by mutableStateOf("")
     var barcode by mutableStateOf("")
     var quantity by mutableStateOf("1")
@@ -47,6 +49,13 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
         if (busy) return
         message = ""
         screen = destination
+    }
+
+    fun openProducts(filter: String = "Wszystkie") {
+        if (busy) return
+        search = ""
+        productFilter = filter
+        navigate("products")
     }
 
     fun setAlerts(value: Boolean) {
@@ -109,6 +118,8 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
         runTask("Nie udało się zapisać produktu. Odśwież listę.") {
             withContext(Dispatchers.IO) { database.save(product) }
             loadData()
+            productFilter = "Wszystkie"
+            search = ""
             screen = "products"
         }
     }

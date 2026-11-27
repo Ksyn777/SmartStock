@@ -22,13 +22,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.smartstock.StockViewModel
 
 val Ink = Color(0xFF202321)
-val Green = Color(0xFFDDEDE1)
+val Green = Color(0xFFDCECE2)
 val Lilac = Color(0xFFECEBFA)
 val Pink = Color(0xFFF9E5EB)
 val Paper = Color(0xFFF5F6F5)
 val Muted = Color(0xFF59635E)
 val Line = Color(0xFFDEE3DF)
 val Blue = Color(0xFFE4EFF3)
+val Forest = Color(0xFF32654D)
+val Purple = Color(0xFF8886C5)
+val Rose = Color(0xFFC77991)
 
 @Composable
 fun StockApp(model: StockViewModel) {
@@ -57,7 +60,7 @@ fun StockApp(model: StockViewModel) {
                         screens.forEachIndexed { index, screen ->
                             NavigationBarItem(
                                 selected = model.screen == screen,
-                                onClick = { model.navigate(screen) },
+                                onClick = { if (screen == "products") model.openProducts() else model.navigate(screen) },
                                 icon = { Icon(icons[index], contentDescription = null) },
                                 label = { Text(labels[index], fontSize = 12.sp) },
                                 colors = NavigationBarItemDefaults.colors(indicatorColor = Green, selectedIconColor = Ink, selectedTextColor = Ink, unselectedIconColor = Muted, unselectedTextColor = Muted),
@@ -80,7 +83,7 @@ fun StockApp(model: StockViewModel) {
                         Spacer(Modifier.height(10.dp))
                     }
                     when (model.screen) {
-                        "home" -> HomeScreen(products, model)
+                        "home" -> HomeScreen(products, history, model)
                         "products" -> ProductsScreen(products, model)
                         "form" -> ProductForm(model, products)
                         "history" -> HistoryScreen(history)

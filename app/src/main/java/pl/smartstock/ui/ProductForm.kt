@@ -31,14 +31,18 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var unitMenu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = { model.navigate("products") }, enabled = !model.busy,
-            contentPadding = PaddingValues(0.dp)) { Text("‹ Wróć") }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { model.navigate("products") }, enabled = !model.busy,
+                contentPadding = PaddingValues(0.dp)) { Text("‹ Wróć") }
+            Spacer(Modifier.weight(1f))
+            SmallLabel(if (model.editingId == 0L) "NOWY WPIS" else "EDYCJA", Green)
+        }
         PageTitle(if (model.editingId == 0L) "Nowy produkt" else "Edycja produktu",
             "Uzupełnij informacje o produkcie", 12)
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTitle("Informacje o produkcie")
+            FormSection("01", "Informacje o produkcie", Green)
             ProductField(model.name, { model.name = it }, "Nazwa", !model.busy)
             ProductField(model.barcode, { model.barcode = it }, "Kod kreskowy", !model.busy, KeyboardType.Number)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -57,7 +61,7 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                     enabled = !model.busy, modifier = Modifier.weight(1f)) { Text("Pobierz nazwę") }
             }
             HorizontalDivider(color = Line)
-            SectionTitle("Stan magazynowy")
+            FormSection("02", "Stan magazynowy", Lilac)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Jednostka miary", color = Muted, modifier = Modifier.weight(1f))
                 Box {
@@ -86,7 +90,7 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                 }
             }
             HorizontalDivider(color = Line)
-            SectionTitle("Data ważności")
+            FormSection("03", "Data ważności", Pink)
             Text("Pole opcjonalne", color = Muted, fontSize = 13.sp)
             OutlinedButton(
                 onClick = {
@@ -144,4 +148,13 @@ fun ProductField(value: String, onChange: (String) -> Unit, label: String,
         colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Paper,
             focusedContainerColor = Color.White, unfocusedBorderColor = Line),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard))
+}
+
+@Composable
+fun FormSection(number: String, title: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SmallLabel(number, color)
+        Spacer(Modifier.width(8.dp))
+        SectionTitle(title)
+    }
 }
