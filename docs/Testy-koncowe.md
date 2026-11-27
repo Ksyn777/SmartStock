@@ -38,7 +38,7 @@ Testowany commit: `3ddce28`.
 
 Na API 37 wystąpił wyjątek `NoSuchMethodException: android.hardware.input.InputManager.getInstance`. Na API 35 i 36 testy przeszły. Nie potwierdzono jeszcze zgodności testów UI z API 37.
 
-Łącznie: 15 różnych testów automatycznych zaliczonych na wspieranym środowisku. Skanowanie fizycznego kodu, ręczna weryfikacja API i pozostałe scenariusze ręczne nie zostały jeszcze potwierdzone.
+Łącznie: 15 różnych testów automatycznych zaliczonych na wspieranym środowisku. Użytkownik potwierdził działanie etapu sprawdzania skanera i pobierania nazwy z API (27.11.2026). Nie podano osobnych wyników poszczególnych prób, modelu urządzenia ani kodu testowego, dlatego scenariusze 10–12 pozostają do indywidualnego udokumentowania. Pozostałe scenariusze ręczne wymagają potwierdzenia.
 
 Raporty: [kompilacja i testy jednostkowe](https://github.com/Ksyn777/SmartStock/actions/runs/46047491902), [testy na emulatorze](https://github.com/Ksyn777/SmartStock/actions/runs/46047491915).
 
