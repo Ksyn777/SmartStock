@@ -35,14 +35,14 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
             TextButton(onClick = { model.navigate("products") }, enabled = !model.busy,
                 contentPadding = PaddingValues(0.dp)) { Text("‹ Wróć") }
             Spacer(Modifier.weight(1f))
-            SmallLabel(if (model.editingId == 0L) "NOWY WPIS" else "EDYCJA", Paper)
+            SmallLabel(if (model.editingId == 0L) "NOWY WPIS" else "EDYCJA", Green)
         }
         PageTitle(if (model.editingId == 0L) "Nowy produkt" else "Edycja produktu",
             "Uzupełnij informacje o produkcie", 12)
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FormSection("01", "Informacje o produkcie", Paper)
+            FormSection("01", "Informacje o produkcie", Green)
             ProductField(model.name, { model.name = it }, "Nazwa", !model.busy)
             ProductField(model.barcode, { model.barcode = it }, "Kod kreskowy", !model.busy, KeyboardType.Number)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -54,19 +54,18 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                         }
                         .addOnFailureListener { model.message = "Skaner jest niedostępny. Wpisz kod ręcznie." }
                 }, enabled = !model.busy, modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White)) {
+                    colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Ink)) {
                     Text("Skanuj")
                 }
                 OutlinedButton(onClick = { model.lookup(model.barcode.trim()) },
-                    enabled = !model.busy, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) { Text("Pobierz nazwę") }
+                    enabled = !model.busy, modifier = Modifier.weight(1f)) { Text("Pobierz nazwę") }
             }
             HorizontalDivider(color = Line)
-            FormSection("02", "Stan magazynowy", Paper)
+            FormSection("02", "Stan magazynowy", Lilac)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Jednostka miary", color = Muted, modifier = Modifier.weight(1f))
                 Box {
-                    OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy, shape = RoundedCornerShape(8.dp)) {
+                    OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy) {
                         Text(model.unit)
                         Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Rozwiń jednostki")
                     }
@@ -91,7 +90,7 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                 }
             }
             HorizontalDivider(color = Line)
-            FormSection("03", "Data ważności", Paper)
+            FormSection("03", "Data ważności", Pink)
             Text("Pole opcjonalne", color = Muted, fontSize = 13.sp)
             OutlinedButton(
                 onClick = {
@@ -101,11 +100,11 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                     }, date.year, date.monthValue - 1, date.dayOfMonth).show()
                 },
                 enabled = !model.busy,
-                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Default.DateRange, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                if (model.expiry.isBlank()) Text("Wybierz datę") else DataText(displayDate(model.expiry))
+                Text(if (model.expiry.isBlank()) "Wybierz datę" else displayDate(model.expiry))
             }
             if (model.expiry.isNotBlank()) {
                 TextButton(onClick = { model.expiry = "" }, enabled = !model.busy) { Text("Usuń datę") }
@@ -121,7 +120,7 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
         HorizontalDivider(color = Line)
         Spacer(Modifier.height(8.dp))
         Button(onClick = model::save, enabled = !model.busy,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Zapisz") }
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Zapisz") }
         Spacer(Modifier.height(8.dp))
     }
     if (confirmDelete) {
@@ -145,10 +144,9 @@ fun ProductField(value: String, onChange: (String) -> Unit, label: String,
     enabled: Boolean, keyboard: KeyboardType = KeyboardType.Text) {
     OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) },
         enabled = enabled, singleLine = true, modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White,
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Paper,
             focusedContainerColor = Color.White, unfocusedBorderColor = Line),
-        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = if (keyboard == KeyboardType.Text) androidx.compose.ui.text.font.FontFamily.SansSerif else androidx.compose.ui.text.font.FontFamily.Monospace),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard))
 }
 

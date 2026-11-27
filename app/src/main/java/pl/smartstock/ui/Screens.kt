@@ -49,7 +49,7 @@ import java.util.Date
 
 @Composable
 fun RoundIcon(image: ImageVector, color: Color = Color.White, size: Int = 38) {
-    Surface(color = color, shape = RoundedCornerShape(8.dp)) {
+    Surface(color = color, shape = RoundedCornerShape(50)) {
         Box(Modifier.size(size.dp), contentAlignment = Alignment.Center) {
             Icon(image, contentDescription = null, tint = Ink, modifier = Modifier.size(20.dp))
         }
@@ -62,77 +62,103 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
     val soon = products.count { it.expiresSoon() }
     val alerts = products.filter { it.isLow() || it.expiresSoon() }
     val good = products.size - alerts.size
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(bottom = 20.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    PageTitle("SmartStock", "Mój magazyn", 0)
-                    DataText(LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")),
-                        color = Muted, size = 12)
+                    Text("MÓJ MAGAZYN", fontSize = 11.sp, letterSpacing = 2.sp,
+                        color = Forest, fontWeight = FontWeight.SemiBold)
+                    Text("SmartStock", fontSize = 34.sp, lineHeight = 40.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = (-1).sp)
+                    Text(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("pl", "PL"))),
+                        color = Muted, fontSize = 13.sp)
                 }
-                IconButton(onClick = { model.navigate("settings") }, enabled = !model.busy) {
-                    Icon(Icons.Default.Settings, contentDescription = "Otwórz ustawienia")
+                IconButton(onClick = { model.navigate("settings") }, enabled = !model.busy,
+                    modifier = Modifier.semantics { contentDescription = "Otwórz ustawienia" }) {
+                    RoundIcon(Icons.Default.Settings, Paper, 44)
                 }
             }
         }
         item {
-            StockCard(Color.White) {
-                Text("Stan magazynu", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KpiCell("Produkty", products.size.toString(), Ink, Modifier.weight(1f),
-                        { model.openProducts() })
-                    KpiCell("Niski stan", low.toString(), Amber, Modifier.weight(1f),
-                        { model.openProducts("Niski stan") })
-                    KpiCell("Terminy", soon.toString(), Red, Modifier.weight(1f),
-                        { model.openProducts("Terminy") })
-                }
-                HorizontalDivider(color = Line)
+            StockCard(Green, padding = 20) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("W normie", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    DataText(if (products.isEmpty()) "—" else "${good * 100 / products.size}%",
-                        weight = FontWeight.SemiBold)
+                    RoundIcon(Icons.Default.List)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Stan magazynu", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(products.size.toString(), fontSize = 54.sp, lineHeight = 58.sp,
+                            fontWeight = FontWeight.Bold)
+                        Text("różnych produktów", color = Muted, fontSize = 13.sp)
+                    }
+                    Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            progress = { if (products.isEmpty()) 0f else good.toFloat() / products.size },
+                            modifier = Modifier.fillMaxSize(), color = Forest, trackColor = Color.White,
+                            strokeWidth = 9.dp)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(if (products.isEmpty()) "—" else "${good * 100 / products.size}%",
+                                fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                            Text("w normie", fontSize = 10.sp, color = Muted)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 if (products.isNotEmpty()) {
-                    Text("Zapasy wg jednostki", color = Muted, fontSize = 12.sp)
+                    HorizontalDivider(color = Color.White)
+                    Text("ZAPASY WG JEDNOSTKI", color = Muted, fontSize = 10.sp, letterSpacing = 1.sp)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         products.groupBy { it.unit }.forEach { (unit, items) ->
                             val total = kotlin.math.round(items.sumOf { it.quantity } * 1000) / 1000
-                            SmallLabel("${formatAmount(total)} $unit")
+                            SmallLabel("${formatAmount(total)} $unit", Color.White)
                         }
                     }
                 }
                 Button(onClick = { model.openForm() }, enabled = !model.busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(8.dp)) { Text("+ Dodaj produkt") }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("+ Dodaj produkt")
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.weight(1f)) {
+                    SummaryCard("Niski stan", low, Lilac, Icons.Default.Warning, Purple,
+                        { model.openProducts("Niski stan") })
+                }
+                Box(Modifier.weight(1f)) {
+                    SummaryCard("Terminy", soon, Pink, Icons.Default.DateRange, Rose,
+                        { model.openProducts("Terminy") })
+                }
             }
         }
         if (model.showAlerts) {
             item {
                 SectionHeader("Do sprawdzenia", "Pokaż", { model.openProducts("Ostrzeżenia") })
                 if (alerts.isEmpty()) {
-                    StockCard(Color.White) {
+                    StockCard(Paper) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Muted)
+                            RoundIcon(Icons.Default.CheckCircle, Green)
                             Spacer(Modifier.width(10.dp))
                             Column {
                                 Text("Brak ostrzeżeń", fontWeight = FontWeight.SemiBold)
-                                Text("Zapasy są w porządku.", color = Muted, fontSize = 12.sp)
+                                Text("Zapasy są w porządku.", color = Muted, fontSize = 13.sp)
                             }
                         }
                     }
                 }
             }
             items(alerts.take(3), key = { "alert-${it.id}" }) { product ->
-                StockCard(Color.White, padding = 10) {
+                StockCard(Color.White, padding = 12) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp))
-                            .background(if (product.expiresSoon()) Red else Amber))
+                        RoundIcon(if (product.isLow()) Icons.Default.Warning else Icons.Default.DateRange, Pink)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(product.name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                            if (product.isLow()) DataText("Niski stan: ${formatAmount(product.quantity)} ${product.unit}", color = Amber, size = 12)
-                            if (product.expiresSoon()) Text(expiryLabel(product.expiry), color = Red, fontSize = 12.sp)
+                            Text(product.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                            if (product.isLow()) Text("Niski stan: ${formatAmount(product.quantity)} ${product.unit}", color = Muted, fontSize = 13.sp)
+                            if (product.expiresSoon()) Text(expiryLabel(product.expiry), color = Muted, fontSize = 13.sp)
                         }
                         IconButton(onClick = { model.openForm(product) }, enabled = !model.busy) {
                             Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Zobacz produkt")
@@ -147,18 +173,9 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
         }
         item {
             SectionHeader("Ostatnie zmiany", "Wszystkie", { model.navigate("history") })
-            if (history.isEmpty()) Text("Nie ma jeszcze zapisanych operacji.", color = Muted, fontSize = 13.sp)
+            if (history.isEmpty()) Text("Nie ma jeszcze zapisanych operacji.", color = Muted, fontSize = 14.sp)
         }
         items(history.take(3), key = { "recent-${it.id}" }) { change -> HistoryRow(change) }
-    }
-}
-
-@Composable
-fun KpiCell(title: String, value: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick)
-        .background(Background).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(title, color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-        DataText(value, color = color, size = 26, weight = FontWeight.SemiBold)
     }
 }
 
@@ -175,6 +192,22 @@ fun SectionHeader(title: String, action: String, onClick: () -> Unit) {
 }
 
 @Composable
+fun SummaryCard(title: String, count: Int, color: Color, image: ImageVector, accent: Color, onClick: () -> Unit) {
+    Box(Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick)) {
+        StockCard(color, padding = 14) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RoundIcon(image, size = 32)
+                Spacer(Modifier.weight(1f))
+                Icon(Icons.Default.ArrowForward, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
+            }
+            Text(count.toString(), fontSize = 36.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold)
+            Text(title, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(accent))
+        }
+    }
+}
+
+@Composable
 fun ActivityCard(history: List<StockChange>) {
     val today = LocalDate.now()
     val days = (6L downTo 0L).map { today.minusDays(it) }
@@ -182,19 +215,19 @@ fun ActivityCard(history: List<StockChange>) {
         history.count { Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate() == day }
     }
     val max = (counts.maxOrNull() ?: 0).coerceAtLeast(1)
-    StockCard(Color.White, padding = 12) {
+    StockCard(Paper, padding = 18) {
         Text("Ostatnie 7 dni", color = Muted, fontSize = 13.sp)
-        DataText("${counts.sum()} operacji", size = 20, weight = FontWeight.SemiBold)
+        Text("${counts.sum()} operacji", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             days.forEachIndexed { index, day ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    DataText(counts[index].toString(), size = 11, color = Muted)
-                    Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(4.dp)).background(Paper),
+                    Text(counts[index].toString(), fontSize = 11.sp, color = Muted)
+                    Box(Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(9.dp)).background(Color.White),
                         contentAlignment = Alignment.BottomCenter) {
                         if (counts[index] > 0) {
                             Box(Modifier.fillMaxWidth().fillMaxHeight(counts[index].toFloat() / max)
-                                .clip(RoundedCornerShape(4.dp)).background(if (day == today) Ink else Inactive))
+                                .clip(RoundedCornerShape(9.dp)).background(if (day == today) Forest else Color(0xFFA6CBB3)))
                         }
                     }
                     Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale("pl", "PL")).take(2),
@@ -232,9 +265,9 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
         matchesSearch && matchesFilter
     }
     val filtered = if (model.sortByQuantity) matching.sortedWith(compareBy<Product> { it.unit }.thenBy { it.quantity }) else matching
-    LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 380.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 290.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
@@ -242,7 +275,7 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
                     Column(Modifier.weight(1f)) { PageTitle("Produkty", "Twój magazyn • ${products.size} produktów", 8) }
                     IconButton(onClick = { model.refresh() }, enabled = !model.busy,
                         modifier = Modifier.semantics { contentDescription = "Odśwież listę" }) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
+                        RoundIcon(Icons.Default.Refresh, Paper, 44)
                     }
                 }
                 OutlinedTextField(
@@ -251,8 +284,8 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Szukaj") },
                     trailingIcon = { if (model.search.isNotEmpty()) IconButton(onClick = { model.search = "" }) { Icon(Icons.Default.Close, contentDescription = "Wyczyść wyszukiwanie") } },
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White, unfocusedBorderColor = Line)
+                    shape = RoundedCornerShape(18.dp),
+                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Paper, focusedContainerColor = Paper, unfocusedBorderColor = Line)
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -261,7 +294,7 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
                             onClick = { model.productFilter = filter },
                             label = { Text(filter) },
                             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Ink, selectedLabelColor = Color.White),
-                            shape = RoundedCornerShape(8.dp))
+                            shape = RoundedCornerShape(50))
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -274,14 +307,14 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
                         }
                     }
                     Button(onClick = { model.openForm() }, enabled = !model.busy,
-                        modifier = Modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp)) { Text("+ Dodaj") }
+                        modifier = Modifier.heightIn(min = 48.dp)) { Text("+ Dodaj") }
                 }
             }
         }
         if (filtered.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                StockCard(Color.White) {
-                    RoundIcon(Icons.Default.List, Paper)
+                StockCard(Paper) {
+                    RoundIcon(Icons.Default.List)
                     Text("Brak produktów do wyświetlenia", fontWeight = FontWeight.SemiBold)
                     Text(if (products.isEmpty()) "Dodaj pierwszy produkt do magazynu." else "Zmień filtr lub wyszukiwanie.", color = Muted)
                 }
@@ -295,55 +328,61 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
 
 @Composable
 fun ProductCard(product: Product, model: StockViewModel) {
-    val accent = if (product.isLow()) Amber else Ink
+    val accent = if (product.isLow()) Rose else Forest
     val target = product.minimum * 2
     val progress = if (target > 0) (product.quantity / target).toFloat().coerceIn(0f, 1f)
         else if (product.quantity > 0) 1f else 0f
-    StockCard(Color.White, padding = 12) {
+    StockCard(Color.White, padding = 16) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(product.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                if (product.barcode.isBlank()) Text("Produkt lokalny", color = Muted, fontSize = 12.sp)
-                else DataText(product.barcode, color = Muted, size = 11)
+            Box(Modifier.size(54.dp).clip(RoundedCornerShape(16.dp))
+                .background(if (product.isLow()) Pink else Green), contentAlignment = Alignment.Center) {
+                Text(product.name.take(2).uppercase(Locale("pl", "PL")), fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold, color = Ink)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(product.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (product.barcode.isBlank()) "Produkt lokalny" else product.barcode, color = Muted, fontSize = 12.sp)
             }
             IconButton(onClick = { model.openForm(product) }, enabled = !model.busy) {
-                Icon(Icons.Default.Edit, contentDescription = "Edytuj / usuń", modifier = Modifier.size(19.dp))
+                Icon(Icons.Default.Edit, contentDescription = "Edytuj / usuń")
             }
         }
+        Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Aktualna ilość", fontSize = 11.sp, color = Muted)
-                DataText("${formatAmount(product.quantity)} ${product.unit}", size = 19, weight = FontWeight.SemiBold)
-                DataText("Min. ${formatAmount(product.minimum)} ${product.unit}", color = Muted, size = 11)
+                Text("Aktualna ilość", color = Muted, fontSize = 12.sp)
+                Text("${formatAmount(product.quantity)} ${product.unit}", fontSize = 25.sp,
+                    lineHeight = 30.sp, fontWeight = FontWeight.Bold)
             }
-            Surface(shape = RoundedCornerShape(8.dp), color = Background,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Line)) {
+            Surface(color = Paper, shape = RoundedCornerShape(50)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { model.changeQuantity(product, -1) },
                         enabled = !model.busy && product.quantity > 0,
-                        modifier = Modifier.semantics { contentDescription = "Zmniejsz ilość" }) {
-                        Text("−", fontSize = 22.sp)
-                    }
-                    Box(Modifier.width(1.dp).height(24.dp).background(Line))
-                    IconButton(onClick = { model.changeQuantity(product, 1) }, enabled = !model.busy) {
-                        Icon(Icons.Default.Add, contentDescription = "Zwiększ ilość")
-                    }
+                        modifier = Modifier.semantics { contentDescription = "Zmniejsz ilość" }) { Text("−", fontSize = 24.sp) }
+                    FilledIconButton(onClick = { model.changeQuantity(product, 1) },
+                        enabled = !model.busy) { Icon(Icons.Default.Add, contentDescription = "Zwiększ ilość") }
                 }
             }
         }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Minimum: ${formatAmount(product.minimum)} ${product.unit}", color = Muted,
+                fontSize = 12.sp, modifier = Modifier.weight(1f))
+            SmallLabel(if (product.isLow()) "Niski stan" else "W normie", if (product.isLow()) Pink else Green)
+        }
         if (target > 0) {
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp)
-                .clip(RoundedCornerShape(2.dp)), color = accent, trackColor = Paper)
-            DataText("Skala zapasu: 0–${formatAmount(target)} ${product.unit}", color = Muted, size = 10)
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(7.dp)
+                .clip(RoundedCornerShape(50)), color = accent, trackColor = Paper)
+            Text("Skala zapasu: 0–${formatAmount(target)} ${product.unit}", color = Muted, fontSize = 11.sp)
         }
         HorizontalDivider(color = Line)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            SmallLabel(if (product.isLow()) "Niski stan" else "W normie",
-                if (product.isLow()) AmberBg else Paper, if (product.isLow()) Amber else Muted)
-            if (product.expiresSoon()) SmallLabel(expiryLabel(product.expiry), RedBg, Red)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.DateRange, contentDescription = null, tint = Muted, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(if (product.expiry.isBlank()) "Bez daty ważności" else displayDate(product.expiry),
+                color = Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            if (product.expiry.isNotBlank() && product.expiresSoon()) SmallLabel(expiryLabel(product.expiry), Pink)
         }
-        DataText(if (product.expiry.isBlank()) "Bez daty ważności" else "Ważne do: ${displayDate(product.expiry)}",
-            color = Muted, size = 11)
     }
 }
 
@@ -356,8 +395,8 @@ fun HistoryScreen(history: List<StockChange>) {
             SectionTitle("Zapisane operacje (${history.size})")
         }
         if (history.isEmpty()) item {
-            StockCard(Color.White) {
-                RoundIcon(Icons.Default.DateRange, Paper)
+            StockCard(Paper) {
+                RoundIcon(Icons.Default.DateRange, Blue)
                 Text("Nie ma jeszcze żadnych zmian", fontWeight = FontWeight.SemiBold)
                 Text("Dodawanie i zmiany produktów pojawią się tutaj.", color = Muted)
             }
@@ -373,12 +412,13 @@ fun HistoryRow(change: StockChange) {
     StockCard(Color.White, padding = 12) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(if (added) Icons.Default.Add else if (removed) Icons.Default.Close else Icons.Default.Edit,
-                Paper)
+                if (added) Green else if (removed) Pink else Blue)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(change.productName, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                DataText(change.description, size = 12)
-                DataText(java.text.SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale("pl", "PL")).format(Date(change.date)), color = Muted, size = 11)
+                Text(change.description, fontSize = 13.sp)
+                Text(java.text.SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale("pl", "PL")).format(Date(change.date)),
+                    fontSize = 11.sp, color = Muted)
             }
         }
     }
@@ -392,7 +432,7 @@ fun SettingsScreen(model: StockViewModel) {
         item {
             SectionTitle("Ostrzeżenia")
             Spacer(Modifier.height(12.dp))
-            StockCard(Color.White) {
+            StockCard(Paper) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Ostrzeżenia na ekranie startowym", fontWeight = FontWeight.SemiBold)
@@ -406,8 +446,8 @@ fun SettingsScreen(model: StockViewModel) {
         item {
             SectionTitle("Informacje")
             Spacer(Modifier.height(12.dp))
-            StockCard(Color.White) {
-                RoundIcon(Icons.Default.Settings, Paper)
+            StockCard(Green) {
+                RoundIcon(Icons.Default.Settings)
                 Text("Dane lokalne", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                 Text("Produkty i historia są zapisywane w pamięci telefonu. Internet jest potrzebny tylko do wyszukania produktu po kodzie.")
             }
@@ -416,7 +456,7 @@ fun SettingsScreen(model: StockViewModel) {
             StockCard(Color.White) {
                 Text("Ekran powitalny", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 Text("Zobacz ponownie wprowadzenie do aplikacji.", color = Muted, fontSize = 13.sp)
-                OutlinedButton(onClick = model::showWelcomeAgain, enabled = !model.busy, shape = RoundedCornerShape(8.dp)) {
+                OutlinedButton(onClick = model::showWelcomeAgain, enabled = !model.busy) {
                     Text("Pokaż ponownie")
                 }
             }

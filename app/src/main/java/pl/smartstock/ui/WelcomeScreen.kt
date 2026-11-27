@@ -36,38 +36,38 @@ fun WelcomeScreen(model: StockViewModel) {
             Image(painterResource(R.drawable.smartstock_logo), contentDescription = "Logo SmartStock",
                 modifier = Modifier.size(88.dp))
             Spacer(Modifier.height(16.dp))
-            Text("SmartStock", fontSize = 32.sp, lineHeight = 38.sp,
-                letterSpacing = (-1).sp, fontWeight = FontWeight.SemiBold)
+            Text("SmartStock", fontSize = 36.sp, lineHeight = 42.sp,
+                letterSpacing = (-1).sp, fontWeight = FontWeight.Bold)
             Text("Twój magazyn. Pod kontrolą.", color = Muted, fontSize = 15.sp,
                 textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
-            StockCard(Color.White, padding = 16) {
+            StockCard(Green, padding = 20) {
                 Text("Wszystkie zapasy", fontWeight = FontWeight.Bold, fontSize = 23.sp)
-                Text("W jednym miejscu.", fontSize = 23.sp, color = Ink)
+                Text("W jednym miejscu.", fontSize = 23.sp, color = Forest)
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.weight(1f)) {
                         WelcomeTile("Produkty", "Zarządzaj", Icons.Default.List, Color.White)
                     }
                     Box(Modifier.weight(1f)) {
-                        WelcomeTile("Terminy", "Kontroluj", Icons.Default.DateRange, Paper)
+                        WelcomeTile("Terminy", "Kontroluj", Icons.Default.DateRange, Lilac)
                     }
                 }
             }
             Spacer(Modifier.height(20.dp))
-            WelcomeFeature(Icons.Default.List, Paper, "Dodawaj produkty",
+            WelcomeFeature(Icons.Default.List, Green, "Dodawaj produkty",
                 "Ręcznie lub za pomocą kodu kreskowego.")
             HorizontalDivider(color = Line)
-            WelcomeFeature(Icons.Default.CheckCircle, Paper, "Kontroluj zapasy",
+            WelcomeFeature(Icons.Default.CheckCircle, Lilac, "Kontroluj zapasy",
                 "Sprawdzaj ilości i niski stan magazynowy.")
             HorizontalDivider(color = Line)
-            WelcomeFeature(Icons.Default.DateRange, Paper, "Pilnuj terminów",
+            WelcomeFeature(Icons.Default.DateRange, Pink, "Pilnuj terminów",
                 "Wiesz, co niedługo straci ważność.")
             Spacer(Modifier.height(12.dp))
         }
         Button(onClick = model::finishWelcome,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            shape = RoundedCornerShape(8.dp)) {
+            shape = RoundedCornerShape(20.dp)) {
             Spacer(Modifier.weight(1f))
             Text("Zacznij używać", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
@@ -81,9 +81,9 @@ fun WelcomeScreen(model: StockViewModel) {
 
 @Composable
 fun WelcomeTile(title: String, subtitle: String, icon: ImageVector, color: Color) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(color).padding(12.dp),
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(color).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Icon(icon, contentDescription = null, tint = Ink)
+        Icon(icon, contentDescription = null, tint = Forest)
         Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         Text(subtitle, color = Muted, fontSize = 12.sp)
     }
