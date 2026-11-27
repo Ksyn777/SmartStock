@@ -28,60 +28,83 @@ import pl.smartstock.StockViewModel
 
 @Composable
 fun WelcomeScreen(model: StockViewModel) {
-    Column(Modifier.fillMaxSize().widthIn(max = 480.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
+    val wide = LocalWideLayout.current
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(20.dp))
-            Image(painterResource(R.drawable.smartstock_logo), contentDescription = "Logo SmartStock",
-                modifier = Modifier.size(88.dp))
-            Spacer(Modifier.height(16.dp))
-            Text("SmartStock", fontSize = 36.sp, lineHeight = 42.sp,
-                letterSpacing = (-1).sp, fontWeight = FontWeight.Bold)
-            Text("Twój magazyn. Pod kontrolą.", color = Muted, fontSize = 15.sp,
-                textAlign = TextAlign.Center)
-            Spacer(Modifier.height(24.dp))
-            StockCard(Green, padding = 20) {
-                Text("Wszystkie zapasy", fontWeight = FontWeight.Bold, fontSize = 23.sp)
-                Text("W jednym miejscu.", fontSize = 23.sp, color = Forest)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        WelcomeTile("Produkty", "Zarządzaj", Icons.Default.List, Color.White)
+            Spacer(Modifier.height(if (wide) 48.dp else 20.dp))
+            if (wide) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        WelcomeBrand(true)
                     }
-                    Box(Modifier.weight(1f)) {
-                        WelcomeTile("Terminy", "Kontroluj", Icons.Default.DateRange, Lilac)
-                    }
+                    Column(Modifier.weight(1f)) { WelcomeDetails() }
                 }
+            } else {
+                WelcomeBrand(false)
+                Spacer(Modifier.height(24.dp))
+                WelcomeDetails()
             }
-            Spacer(Modifier.height(20.dp))
-            WelcomeFeature(Icons.Default.List, Green, "Dodawaj produkty",
-                "Ręcznie lub za pomocą kodu kreskowego.")
-            HorizontalDivider(color = Line)
-            WelcomeFeature(Icons.Default.CheckCircle, Lilac, "Kontroluj zapasy",
-                "Sprawdzaj ilości i niski stan magazynowy.")
-            HorizontalDivider(color = Line)
-            WelcomeFeature(Icons.Default.DateRange, Pink, "Pilnuj terminów",
-                "Wiesz, co niedługo straci ważność.")
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(24.dp))
         }
+        Spacer(Modifier.height(12.dp))
         Button(onClick = model::finishWelcome,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            shape = RoundedCornerShape(20.dp)) {
+            modifier = Modifier.widthIn(max = if (wide) 380.dp else 720.dp).fillMaxWidth().heightIn(min = 56.dp),
+            shape = ActionShape) {
             Spacer(Modifier.weight(1f))
             Text("Zacznij używać", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Icon(Icons.Default.ArrowForward, contentDescription = null)
         }
         Text("Bez konta • Dane na Twoim urządzeniu",
-            modifier = Modifier.padding(vertical = 12.dp), color = Muted,
-            fontSize = 12.sp, textAlign = TextAlign.Center)
+            modifier = Modifier.padding(vertical = 16.dp), color = Muted,
+            fontSize = 13.sp, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
+fun WelcomeBrand(wide: Boolean) {
+    Image(painterResource(R.drawable.smartstock_logo), contentDescription = "Logo SmartStock",
+        modifier = Modifier.size(if (wide) 116.dp else 88.dp))
+    Spacer(Modifier.height(20.dp))
+    Text("SmartStock", fontSize = if (wide) 42.sp else 36.sp,
+        lineHeight = if (wide) 52.sp else 44.sp,
+        letterSpacing = (-1).sp, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(8.dp))
+    Text("Twój magazyn. Pod kontrolą.", color = Muted, fontSize = 16.sp,
+        textAlign = TextAlign.Center)
+}
+
+@Composable
+fun WelcomeDetails() {
+    StockCard(Green, padding = 20) {
+        Text("Wszystkie zapasy", fontWeight = FontWeight.Bold, fontSize = 23.sp)
+        Text("W jednym miejscu.", fontSize = 23.sp, color = Forest)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.weight(1f)) {
+                WelcomeTile("Produkty", "Zarządzaj", Icons.Default.List, Color.White)
+            }
+            Box(Modifier.weight(1f)) {
+                WelcomeTile("Terminy", "Kontroluj", Icons.Default.DateRange, Lilac)
+            }
+        }
+    }
+    Spacer(Modifier.height(20.dp))
+    WelcomeFeature(Icons.Default.List, Green, "Dodawaj produkty",
+        "Ręcznie lub za pomocą kodu kreskowego.")
+    HorizontalDivider(color = Line)
+    WelcomeFeature(Icons.Default.CheckCircle, Lilac, "Kontroluj zapasy",
+        "Sprawdzaj ilości i niski stan magazynowy.")
+    HorizontalDivider(color = Line)
+    WelcomeFeature(Icons.Default.DateRange, Pink, "Pilnuj terminów",
+        "Wiesz, co niedługo straci ważność.")
+}
+
+@Composable
 fun WelcomeTile(title: String, subtitle: String, icon: ImageVector, color: Color) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(color).padding(12.dp),
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Icon(icon, contentDescription = null, tint = Forest)
         Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -91,13 +114,13 @@ fun WelcomeTile(title: String, subtitle: String, icon: ImageVector, color: Color
 
 @Composable
 fun WelcomeFeature(icon: ImageVector, color: Color, title: String, description: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp),
+    Row(Modifier.fillMaxWidth().padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         RoundIcon(icon, color, 42)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-            Text(description, color = Muted, fontSize = 13.sp)
+            Text(description, color = Muted, fontSize = 14.sp, lineHeight = 20.sp)
         }
     }
 }

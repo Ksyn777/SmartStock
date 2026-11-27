@@ -162,7 +162,9 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
                     }
                 }
             }
-            items(alerts.take(3), key = { "alert-${it.id}" }) { product ->
+            if (alerts.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                alerts.take(3).forEach { product ->
                 StockCard(Color.White, padding = 12) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RoundIcon(if (product.isLow()) Icons.Default.Warning else Icons.Default.DateRange, Pink)
@@ -176,6 +178,8 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
                             Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Zobacz produkt")
                         }
                     }
+                }
+            }
                 }
             }
         }

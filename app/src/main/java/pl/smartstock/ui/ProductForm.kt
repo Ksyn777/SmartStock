@@ -30,22 +30,13 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
     val context = LocalContext.current
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var unitMenu by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { model.navigate("products") }, enabled = !model.busy,
-                contentPadding = PaddingValues(0.dp)) { Text("‹ Wróć") }
-            Spacer(Modifier.weight(1f))
-            SmallLabel(if (model.editingId == 0L) "NOWY WPIS" else "EDYCJA", Green)
-        }
-        PageTitle(if (model.editingId == 0L) "Nowy produkt" else "Edycja produktu",
-            "Uzupełnij informacje o produkcie", 12)
-
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val wide = LocalWideLayout.current
+    val productSection: @Composable () -> Unit = {
+        StockCard(Color.White, padding = if (wide) 20 else 14) {
             FormSection("01", "Informacje o produkcie", Green)
             ProductField(model.name, { model.name = it }, "Nazwa", !model.busy)
             ProductField(model.barcode, { model.barcode = it }, "Kod kreskowy", !model.busy, KeyboardType.Number)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = {
                     GmsBarcodeScanning.getClient(context).startScan()
                         .addOnSuccessListener { result ->
@@ -53,19 +44,26 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                                 ?: run { model.message = "Nie udało się odczytać kodu" }
                         }
                         .addOnFailureListener { model.message = "Skaner jest niedostępny. Wpisz kod ręcznie." }
-                }, enabled = !model.busy, modifier = Modifier.weight(1f),
+                }, enabled = !model.busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    shape = ActionShape, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Ink)) {
                     Text("Skanuj")
                 }
                 OutlinedButton(onClick = { model.lookup(model.barcode.trim()) },
-                    enabled = !model.busy, modifier = Modifier.weight(1f)) { Text("Pobierz nazwę") }
+                    enabled = !model.busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    shape = ActionShape, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) { Text("Pobierz nazwę") }
             }
-            HorizontalDivider(color = Line)
+
+        }
+    }
+    val stockSection: @Composable () -> Unit = {
+        StockCard(Color.White, padding = if (wide) 20 else 14) {
             FormSection("02", "Stan magazynowy", Lilac)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Jednostka miary", color = Muted, modifier = Modifier.weight(1f))
                 Box {
-                    OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy) {
+                    OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy, shape = ActionShape,
+                        modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(model.unit)
                         Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Rozwiń jednostki")
                     }
@@ -89,7 +87,11 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                         !model.busy, KeyboardType.Decimal)
                 }
             }
-            HorizontalDivider(color = Line)
+
+        }
+    }
+    val expirySection: @Composable () -> Unit = {
+        StockCard(Color.White, padding = if (wide) 20 else 14) {
             FormSection("03", "Data ważności", Pink)
             Text("Pole opcjonalne", color = Muted, fontSize = 13.sp)
             OutlinedButton(
@@ -100,7 +102,7 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                     }, date.year, date.monthValue - 1, date.dayOfMonth).show()
                 },
                 enabled = !model.busy,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = ActionShape
             ) {
                 Icon(Icons.Default.DateRange, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
@@ -109,19 +111,49 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
             if (model.expiry.isNotBlank()) {
                 TextButton(onClick = { model.expiry = "" }, enabled = !model.busy) { Text("Usuń datę") }
             }
+
             if (model.editingId != 0L) {
                 TextButton(onClick = { confirmDelete = true }, enabled = !model.busy,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
                     Text("Usuń produkt")
                 }
             }
-            Spacer(Modifier.height(4.dp))
+
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { model.navigate("products") }, enabled = !model.busy,
+                contentPadding = PaddingValues(0.dp)) { Text("‹ Wróć") }
+            Spacer(Modifier.weight(1f))
+            SmallLabel(if (model.editingId == 0L) "NOWY WPIS" else "EDYCJA", Green)
+        }
+        Spacer(Modifier.height(8.dp))
+        PageTitle(if (model.editingId == 0L) "Nowy produkt" else "Edycja produktu",
+            "Uzupełnij informacje o produkcie", 18)
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (wide) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Column(Modifier.weight(1f)) { productSection() }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        stockSection()
+                        expirySection()
+                    }
+                }
+            } else {
+                productSection()
+                stockSection()
+                expirySection()
+            }
+            Spacer(Modifier.height(8.dp))
         }
         HorizontalDivider(color = Line)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(16.dp))
         Button(onClick = model::save, enabled = !model.busy,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Zapisz") }
-        Spacer(Modifier.height(8.dp))
+            modifier = Modifier.align(Alignment.End).widthIn(max = if (wide) 320.dp else 720.dp)
+                .fillMaxWidth().heightIn(min = 52.dp), shape = ActionShape) { Text("Zapisz") }
+        Spacer(Modifier.height(16.dp))
     }
     if (confirmDelete) {
         AlertDialog(
@@ -144,7 +176,7 @@ fun ProductField(value: String, onChange: (String) -> Unit, label: String,
     enabled: Boolean, keyboard: KeyboardType = KeyboardType.Text) {
     OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label) },
         enabled = enabled, singleLine = true, modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = ActionShape,
         colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Paper,
             focusedContainerColor = Color.White, unfocusedBorderColor = Line),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard))
