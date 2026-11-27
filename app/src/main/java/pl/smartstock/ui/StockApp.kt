@@ -120,9 +120,9 @@ fun PageTitle(title: String, subtitle: String, bottomSpace: Int = 18) {
 }
 
 @Composable
-fun StockCard(color: Color, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
+fun StockCard(color: Color, padding: Int = 16, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         border = if (color == Color.White) BorderStroke(1.dp, Line) else null,
         colors = CardDefaults.cardColors(containerColor = color, contentColor = Ink)

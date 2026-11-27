@@ -64,8 +64,8 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
     val good = products.size - alerts.size
     val wide = LocalWideLayout.current
     LazyVerticalGrid(columns = GridCells.Fixed(if (wide) 2 else 1),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(bottom = 24.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -83,8 +83,106 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
                 }
             }
         }
-        item {
-            StockCard(Green, padding = 20) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            if (wide) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    HomeMainCard(products, good, model, Modifier.weight(1f).fillMaxHeight())
+                    Column(Modifier.weight(1f).fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        SummaryCard("Niski stan", low, Lilac, Icons.Default.Warning, Purple,
+                            { model.openProducts("Niski stan") }, Modifier.weight(1f).fillMaxWidth())
+                        SummaryCard("Terminy", soon, Pink, Icons.Default.DateRange, Rose,
+                            { model.openProducts("Terminy") }, Modifier.weight(1f).fillMaxWidth())
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    HomeMainCard(products, good, model)
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SummaryCard("Niski stan", low, Lilac, Icons.Default.Warning, Purple,
+                            { model.openProducts("Niski stan") }, Modifier.weight(1f).fillMaxHeight())
+                        SummaryCard("Terminy", soon, Pink, Icons.Default.DateRange, Rose,
+                            { model.openProducts("Terminy") }, Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            }
+        }
+        if (model.showAlerts) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeader("Do sprawdzenia", "Pokaż", { model.openProducts("Ostrzeżenia") })
+                if (alerts.isEmpty()) {
+                    StockCard(Paper) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RoundIcon(Icons.Default.CheckCircle, Green)
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text("Brak ostrzeżeń", fontWeight = FontWeight.SemiBold)
+                                Text("Zapasy są w porządku.", color = Muted, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                }
+                }
+            }
+            if (alerts.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                alerts.take(3).forEach { product ->
+                StockCard(Color.White, padding = 12) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RoundIcon(if (product.isLow()) Icons.Default.Warning else Icons.Default.DateRange, Pink)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(product.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                            if (product.isLow()) Text("Niski stan: ${formatAmount(product.quantity)} ${product.unit}", color = Muted, fontSize = 13.sp)
+                            if (product.expiresSoon()) Text(expiryLabel(product.expiry), color = Muted, fontSize = 13.sp)
+                        }
+                        IconButton(onClick = { model.openForm(product) }, enabled = !model.busy) {
+                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Zobacz produkt")
+                        }
+                    }
+                }
+            }
+                }
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            if (wide) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                            SectionHeader("Aktywność", "Historia", { model.navigate("history") })
+                        }
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                            SectionHeader("Ostatnie zmiany", "Wszystkie", { model.navigate("history") })
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        ActivityCard(history, Modifier.weight(1f).fillMaxHeight())
+                        RecentChangesCard(history, Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SectionHeader("Aktywność", "Historia", { model.navigate("history") })
+                    ActivityCard(history)
+                    SectionHeader("Ostatnie zmiany", "Wszystkie", { model.navigate("history") })
+                    RecentChangesCard(history)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeMainCard(products: List<Product>, good: Int, model: StockViewModel,
+    modifier: Modifier = Modifier) {
+    val wide = LocalWideLayout.current
+    StockCard(Green, padding = 20, modifier = modifier) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RoundIcon(Icons.Default.List)
                     Spacer(Modifier.width(10.dp))
@@ -119,83 +217,40 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
                         }
                     }
                 }
+                if (wide) Spacer(Modifier.weight(1f))
                 Button(onClick = { model.openForm() }, enabled = !model.busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = ActionShape) {
                     Text("+ Dodaj produkt")
                 }
             }
-        }
-        item {
-            if (wide) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    SummaryCard("Niski stan", low, Lilac, Icons.Default.Warning, Purple,
-                        { model.openProducts("Niski stan") })
-                    SummaryCard("Terminy", soon, Pink, Icons.Default.DateRange, Rose,
-                        { model.openProducts("Terminy") })
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        SummaryCard("Niski stan", low, Lilac, Icons.Default.Warning, Purple,
-                            { model.openProducts("Niski stan") })
-                    }
-                    Box(Modifier.weight(1f)) {
-                        SummaryCard("Terminy", soon, Pink, Icons.Default.DateRange, Rose,
-                            { model.openProducts("Terminy") })
-                    }
+}
+
+@Composable
+fun RecentChangesCard(history: List<StockChange>, modifier: Modifier = Modifier) {
+    StockCard(Paper, padding = 18, modifier = modifier) {
+        if (history.isEmpty()) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 110.dp),
+                contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RoundIcon(Icons.Default.DateRange)
+                    Text("Nie ma jeszcze zapisanych operacji.", color = Muted, fontSize = 14.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
-        }
-        if (model.showAlerts) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                SectionHeader("Do sprawdzenia", "Pokaż", { model.openProducts("Ostrzeżenia") })
-                if (alerts.isEmpty()) {
-                    StockCard(Paper) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RoundIcon(Icons.Default.CheckCircle, Green)
-                            Spacer(Modifier.width(10.dp))
-                            Column {
-                                Text("Brak ostrzeżeń", fontWeight = FontWeight.SemiBold)
-                                Text("Zapasy są w porządku.", color = Muted, fontSize = 13.sp)
-                            }
-                        }
+        } else {
+            history.take(3).forEachIndexed { index, change ->
+                if (index > 0) HorizontalDivider(color = Line)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RoundIcon(Icons.Default.DateRange, Color.White, 32)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(change.productName, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text(change.description, fontSize = 13.sp, color = Muted)
+                        Text(java.text.SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale("pl", "PL"))
+                            .format(Date(change.date)), fontSize = 12.sp, color = Muted)
                     }
                 }
-            }
-            if (alerts.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                alerts.take(3).forEach { product ->
-                StockCard(Color.White, padding = 12) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RoundIcon(if (product.isLow()) Icons.Default.Warning else Icons.Default.DateRange, Pink)
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(product.name, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                            if (product.isLow()) Text("Niski stan: ${formatAmount(product.quantity)} ${product.unit}", color = Muted, fontSize = 13.sp)
-                            if (product.expiresSoon()) Text(expiryLabel(product.expiry), color = Muted, fontSize = 13.sp)
-                        }
-                        IconButton(onClick = { model.openForm(product) }, enabled = !model.busy) {
-                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Zobacz produkt")
-                        }
-                    }
-                }
-            }
-                }
-            }
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionHeader("Aktywność", "Historia", { model.navigate("history") })
-                ActivityCard(history)
-            }
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader("Ostatnie zmiany", "Wszystkie", { model.navigate("history") })
-                if (history.isEmpty()) StockCard(Paper) {
-                    Text("Nie ma jeszcze zapisanych operacji.", color = Muted, fontSize = 14.sp)
-                }
-                history.take(3).forEach { change -> HistoryRow(change) }
             }
         }
     }
@@ -214,35 +269,37 @@ fun SectionHeader(title: String, action: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun SummaryCard(title: String, count: Int, color: Color, image: ImageVector, accent: Color, onClick: () -> Unit) {
+fun SummaryCard(title: String, count: Int, color: Color, image: ImageVector,
+    accent: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val wide = LocalWideLayout.current
-    Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)) {
-        StockCard(color, padding = 16) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RoundIcon(image, size = 32)
-                if (wide) {
-                    Spacer(Modifier.width(12.dp))
-                    Text(title, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                }
-                Spacer(Modifier.weight(1f))
-                Icon(Icons.Default.ArrowForward, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            }
-            Text(count.toString(), fontSize = 36.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold)
-            if (!wide) Text(title, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-            Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(accent))
+    StockCard(color, padding = 16,
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RoundIcon(image, size = 32)
+            if (wide) {
+                Spacer(Modifier.width(10.dp))
+                Text(title, fontWeight = FontWeight.Medium, fontSize = 15.sp,
+                    modifier = Modifier.weight(1f))
+            } else Spacer(Modifier.weight(1f))
+            Icon(Icons.Default.ArrowForward, contentDescription = null,
+                tint = Ink, modifier = Modifier.size(18.dp))
         }
+        Text(count.toString(), fontSize = 36.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold)
+        if (!wide) Text(title, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(accent))
     }
 }
 
 @Composable
-fun ActivityCard(history: List<StockChange>) {
+fun ActivityCard(history: List<StockChange>, modifier: Modifier = Modifier) {
     val today = LocalDate.now()
     val days = (6L downTo 0L).map { today.minusDays(it) }
     val counts = days.map { day ->
         history.count { Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate() == day }
     }
     val max = (counts.maxOrNull() ?: 0).coerceAtLeast(1)
-    StockCard(Paper, padding = 18) {
+    StockCard(Paper, padding = 18, modifier = modifier) {
         Text("Ostatnie 7 dni", color = Muted, fontSize = 13.sp)
         Text("${counts.sum()} operacji", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
