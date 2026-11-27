@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
@@ -21,17 +22,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import pl.smartstock.StockViewModel
 
-val Ink = Color(0xFF202321)
-val Green = Color(0xFFDCECE2)
-val Lilac = Color(0xFFECEBFA)
-val Pink = Color(0xFFF9E5EB)
-val Paper = Color(0xFFF5F6F5)
-val Muted = Color(0xFF59635E)
-val Line = Color(0xFFDEE3DF)
-val Blue = Color(0xFFE4EFF3)
-val Forest = Color(0xFF32654D)
-val Purple = Color(0xFF8886C5)
-val Rose = Color(0xFFC77991)
+val Ink = Color(0xFF111827)
+val Background = Color(0xFFF6F7F9)
+val Paper = Color(0xFFF3F4F6)
+val Muted = Color(0xFF6B7280)
+val Line = Color(0xFFE5E7EB)
+val Inactive = Color(0xFF9CA3AF)
+val Amber = Color(0xFFD97706)
+val AmberBg = Color(0xFFFEF3C7)
+val Red = Color(0xFFDC2626)
+val RedBg = Color(0xFFFEE2E2)
+val Action = Color(0xFF2563EB)
 
 @Composable
 fun StockApp(model: StockViewModel) {
@@ -40,14 +41,16 @@ fun StockApp(model: StockViewModel) {
     BackHandler(!model.showWelcome && model.screen != "home") {
         model.navigate(if (model.screen == "form") "products" else "home")
     }
-    MaterialTheme(typography = SmartStockTypography, colorScheme = lightColorScheme(
-        primary = Ink, onPrimary = Color.White, secondaryContainer = Green,
-        background = Color.White, surface = Color.White, onSurface = Ink,
-        surfaceVariant = Paper, onSurfaceVariant = Muted, outline = Color(0xFF8A948E),
-        outlineVariant = Line, tertiary = Color(0xFF426452)
+    MaterialTheme(typography = SmartStockTypography,
+        shapes = Shapes(extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(10.dp), large = RoundedCornerShape(12.dp), extraLarge = RoundedCornerShape(12.dp)),
+        colorScheme = lightColorScheme(
+        primary = Ink, onPrimary = Color.White, secondaryContainer = Paper, onSecondaryContainer = Ink,
+        background = Background, surface = Color.White, onSurface = Ink,
+        surfaceVariant = Paper, onSurfaceVariant = Muted, outline = Color(0xFF9CA3AF),
+        outlineVariant = Line, tertiary = Action, error = Red, errorContainer = RedBg
     )) {
         Scaffold(
-            containerColor = Color.White,
+            containerColor = Background,
             bottomBar = {
                 if (model.screen != "form" && !model.showWelcome) {
                     Column {
@@ -63,7 +66,7 @@ fun StockApp(model: StockViewModel) {
                                 onClick = { if (screen == "products") model.openProducts() else model.navigate(screen) },
                                 icon = { Icon(icons[index], contentDescription = null) },
                                 label = { Text(labels[index], fontSize = 12.sp) },
-                                colors = NavigationBarItemDefaults.colors(indicatorColor = Green, selectedIconColor = Ink, selectedTextColor = Ink, unselectedIconColor = Muted, unselectedTextColor = Muted),
+                                colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = Ink, selectedTextColor = Ink, unselectedIconColor = Inactive, unselectedTextColor = Inactive),
                                 enabled = !model.busy
                             )
                         }
@@ -75,7 +78,7 @@ fun StockApp(model: StockViewModel) {
             Column(Modifier.fillMaxSize().padding(padding).imePadding(),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.widthIn(max = if (model.showWelcome) 520.dp else if (model.screen == "form") 720.dp else 960.dp).fillMaxWidth().weight(1f)
-                    .padding(horizontal = 20.dp)) {
+                    .padding(horizontal = 16.dp)) {
                     Spacer(Modifier.height(14.dp))
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (model.message.isNotBlank()) {
@@ -98,19 +101,19 @@ fun StockApp(model: StockViewModel) {
 }
 
 @Composable
-fun PageTitle(title: String, subtitle: String, bottomSpace: Int = 18) {
-    Text(title, fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
+fun PageTitle(title: String, subtitle: String, bottomSpace: Int = 14) {
+    Text(title, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.56).sp)
     Spacer(Modifier.height(4.dp))
     Text(subtitle, color = Muted, fontSize = 14.sp, lineHeight = 20.sp)
     Spacer(Modifier.height(bottomSpace.dp))
 }
 
 @Composable
-fun StockCard(color: Color, padding: Int = 16, content: @Composable ColumnScope.() -> Unit) {
+fun StockCard(color: Color, padding: Int = 12, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        border = if (color == Color.White) BorderStroke(1.dp, Line) else null,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, Line),
         colors = CardDefaults.cardColors(containerColor = color, contentColor = Ink)
     ) {
         Column(Modifier.padding(padding.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -120,13 +123,21 @@ fun StockCard(color: Color, padding: Int = 16, content: @Composable ColumnScope.
 
 @Composable
 fun SectionTitle(title: String) {
-    Text(title, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
+    Text(title, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
-fun SmallLabel(label: String, color: Color = Paper) {
-    Surface(color = color, shape = RoundedCornerShape(50)) {
-        Text(label, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+fun SmallLabel(label: String, color: Color = Paper, textColor: Color = Ink) {
+    Surface(color = color, shape = RoundedCornerShape(6.dp)) {
+        Text(label, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+            color = textColor, fontSize = 11.sp, fontWeight = FontWeight.Medium)
     }
+}
+
+@Composable
+fun DataText(value: String, modifier: Modifier = Modifier, color: Color = Ink,
+    size: Int = 13, weight: FontWeight = FontWeight.Normal) {
+    Text(value, modifier = modifier, color = color, fontSize = size.sp,
+        fontWeight = weight, fontFamily = FontFamily.Monospace,
+        letterSpacing = 0.sp)
 }
