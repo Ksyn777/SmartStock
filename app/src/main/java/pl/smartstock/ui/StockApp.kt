@@ -65,7 +65,7 @@ fun StockApp(model: StockViewModel) {
                                 selected = model.screen == screen,
                                 onClick = { if (screen == "products") model.openProducts() else model.navigate(screen) },
                                 icon = { Icon(icons[index], contentDescription = null) },
-                                label = { Text(labels[index], fontSize = 12.sp) },
+                                label = { Text(labels[index], fontSize = 12.sp, fontWeight = if (model.screen == screen) FontWeight.SemiBold else FontWeight.Normal) },
                                 colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent, selectedIconColor = Ink, selectedTextColor = Ink, unselectedIconColor = Inactive, unselectedTextColor = Inactive),
                                 enabled = !model.busy
                             )
@@ -82,7 +82,7 @@ fun StockApp(model: StockViewModel) {
                     Spacer(Modifier.height(14.dp))
                     if (model.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (model.message.isNotBlank()) {
-                        StockCard(Paper) { Text(model.message, color = Ink) }
+                        StockCard(Color.White) { Text(model.message, color = Ink) }
                         Spacer(Modifier.height(10.dp))
                     }
                     if (model.showWelcome) {

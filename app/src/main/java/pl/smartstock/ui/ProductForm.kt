@@ -54,18 +54,19 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                         }
                         .addOnFailureListener { model.message = "Skaner jest niedostępny. Wpisz kod ręcznie." }
                 }, enabled = !model.busy, modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White)) {
                     Text("Skanuj")
                 }
                 OutlinedButton(onClick = { model.lookup(model.barcode.trim()) },
-                    enabled = !model.busy, modifier = Modifier.weight(1f)) { Text("Pobierz nazwę") }
+                    enabled = !model.busy, modifier = Modifier.weight(1f), shape = RoundedCornerShape(8.dp)) { Text("Pobierz nazwę") }
             }
             HorizontalDivider(color = Line)
             FormSection("02", "Stan magazynowy", Paper)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Jednostka miary", color = Muted, modifier = Modifier.weight(1f))
                 Box {
-                    OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy) {
+                    OutlinedButton(onClick = { unitMenu = true }, enabled = !model.busy, shape = RoundedCornerShape(8.dp)) {
                         Text(model.unit)
                         Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Rozwiń jednostki")
                     }
@@ -100,7 +101,7 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
                     }, date.year, date.monthValue - 1, date.dayOfMonth).show()
                 },
                 enabled = !model.busy,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp)
             ) {
                 Icon(Icons.Default.DateRange, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
@@ -120,7 +121,7 @@ fun ProductForm(model: StockViewModel, products: List<Product>) {
         HorizontalDivider(color = Line)
         Spacer(Modifier.height(8.dp))
         Button(onClick = model::save, enabled = !model.busy,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Zapisz") }
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(8.dp)) { Text("Zapisz") }
         Spacer(Modifier.height(8.dp))
     }
     if (confirmDelete) {

@@ -157,7 +157,7 @@ fun HomeScreen(products: List<Product>, history: List<StockChange>, model: Stock
 fun KpiCell(title: String, value: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick)
         .background(Background).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(title, color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Text(title, color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         DataText(value, color = color, size = 26, weight = FontWeight.SemiBold)
     }
 }
@@ -261,7 +261,7 @@ fun ProductsScreen(products: List<Product>, model: StockViewModel) {
                             onClick = { model.productFilter = filter },
                             label = { Text(filter) },
                             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Ink, selectedLabelColor = Color.White),
-                            shape = RoundedCornerShape(50))
+                            shape = RoundedCornerShape(8.dp))
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -356,7 +356,7 @@ fun HistoryScreen(history: List<StockChange>) {
             SectionTitle("Zapisane operacje (${history.size})")
         }
         if (history.isEmpty()) item {
-            StockCard(Paper) {
+            StockCard(Color.White) {
                 RoundIcon(Icons.Default.DateRange, Paper)
                 Text("Nie ma jeszcze żadnych zmian", fontWeight = FontWeight.SemiBold)
                 Text("Dodawanie i zmiany produktów pojawią się tutaj.", color = Muted)
@@ -392,7 +392,7 @@ fun SettingsScreen(model: StockViewModel) {
         item {
             SectionTitle("Ostrzeżenia")
             Spacer(Modifier.height(12.dp))
-            StockCard(Paper) {
+            StockCard(Color.White) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Ostrzeżenia na ekranie startowym", fontWeight = FontWeight.SemiBold)
@@ -416,7 +416,7 @@ fun SettingsScreen(model: StockViewModel) {
             StockCard(Color.White) {
                 Text("Ekran powitalny", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 Text("Zobacz ponownie wprowadzenie do aplikacji.", color = Muted, fontSize = 13.sp)
-                OutlinedButton(onClick = model::showWelcomeAgain, enabled = !model.busy) {
+                OutlinedButton(onClick = model::showWelcomeAgain, enabled = !model.busy, shape = RoundedCornerShape(8.dp)) {
                     Text("Pokaż ponownie")
                 }
             }
