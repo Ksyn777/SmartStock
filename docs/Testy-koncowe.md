@@ -25,6 +25,23 @@ Wersja: kod z gałęzi main. Wyniki ręczne należy wpisać po wykonaniu, nie pr
 ## Zrzuty do dokumentacji
 Ekran powitalny, Start, Produkty, Nowy produkt (z kalendarzem), Historia, Ustawienia.
 
+## Potwierdzone wyniki testów (27.11.2026)
+
+Testowany commit: `3ddce28`.
+
+| Środowisko | Zakres | Wynik |
+|---|---|---|
+| GitHub Actions, JDK 17 | 8 testów jednostkowych i kompilacja APK | PASS |
+| GitHub Actions, emulator API 35 | 7 testów instrumentalnych | PASS |
+| Lokalny Pixel Tablet, Android 16 (API 36) | 4 testy UI i 3 testy SQLite | 7/7 PASS, 57 s |
+| Lokalny Pixel 9a, Android 17 (API 37) | 7 testów instrumentalnych | 3/7 PASS; 4 testy UI zakończone wyjątkiem Espresso |
+
+Na API 37 wystąpił wyjątek `NoSuchMethodException: android.hardware.input.InputManager.getInstance`. Na API 35 i 36 testy przeszły. Nie potwierdzono jeszcze zgodności testów UI z API 37.
+
+Łącznie: 15 różnych testów automatycznych zaliczonych na wspieranym środowisku. Skanowanie fizycznego kodu, ręczna weryfikacja API i pozostałe scenariusze ręczne nie zostały jeszcze potwierdzone.
+
+Raporty: [kompilacja i testy jednostkowe](https://github.com/Ksyn777/SmartStock/actions/runs/46047491902), [testy na emulatorze](https://github.com/Ksyn777/SmartStock/actions/runs/46047491915).
+
 ## Automatyczne testy
 Na Windows: `gradlew.bat testDebugUnitTest`, a po uruchomieniu emulatora `gradlew.bat connectedDebugAndroidTest`.
 Raport testów Android: `app/build/reports/androidTests/connected/debug/index.html`.
