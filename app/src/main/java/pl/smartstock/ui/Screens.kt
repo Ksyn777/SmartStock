@@ -452,5 +452,14 @@ fun SettingsScreen(model: StockViewModel) {
                 Text("Produkty i historia są zapisywane w pamięci telefonu. Internet jest potrzebny tylko do wyszukania produktu po kodzie.")
             }
         }
+        item {
+            StockCard(Color.White) {
+                Text("Ekran powitalny", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                Text("Zobacz ponownie wprowadzenie do aplikacji.", color = Muted, fontSize = 13.sp)
+                OutlinedButton(onClick = model::showWelcomeAgain, enabled = !model.busy) {
+                    Text("Pokaż ponownie")
+                }
+            }
+        }
     }
 }

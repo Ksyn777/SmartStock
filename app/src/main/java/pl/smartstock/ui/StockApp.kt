@@ -37,7 +37,7 @@ val Rose = Color(0xFFC77991)
 fun StockApp(model: StockViewModel) {
     val products by model.products.collectAsStateWithLifecycle()
     val history by model.history.collectAsStateWithLifecycle()
-    BackHandler(model.screen != "home") {
+    BackHandler(!model.showWelcome && model.screen != "home") {
         model.navigate(if (model.screen == "form") "products" else "home")
     }
     MaterialTheme(colorScheme = lightColorScheme(
@@ -49,7 +49,7 @@ fun StockApp(model: StockViewModel) {
         Scaffold(
             containerColor = Color.White,
             bottomBar = {
-                if (model.screen != "form") {
+                if (model.screen != "form" && !model.showWelcome) {
                     Column {
                     HorizontalDivider(color = Line)
                     NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
@@ -82,7 +82,9 @@ fun StockApp(model: StockViewModel) {
                         StockCard(Paper) { Text(model.message, color = Ink) }
                         Spacer(Modifier.height(10.dp))
                     }
-                    when (model.screen) {
+                    if (model.showWelcome) {
+                        WelcomeScreen(model)
+                    } else when (model.screen) {
                         "home" -> HomeScreen(products, history, model)
                         "products" -> ProductsScreen(products, model)
                         "form" -> ProductForm(model, products)

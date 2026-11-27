@@ -24,6 +24,8 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
     private val _history = MutableStateFlow<List<StockChange>>(emptyList())
     val history = _history.asStateFlow()
 
+    var showWelcome by mutableStateOf(settings.getBoolean("show_welcome", true))
+        private set
     var screen by mutableStateOf("home")
         private set
     var search by mutableStateOf("")
@@ -49,6 +51,19 @@ class StockViewModel(application: Application) : AndroidViewModel(application) {
         if (busy) return
         message = ""
         screen = destination
+    }
+
+    fun finishWelcome() {
+        showWelcome = false
+        settings.edit().putBoolean("show_welcome", false).apply()
+        screen = "home"
+    }
+
+    fun showWelcomeAgain() {
+        if (busy) return
+        message = ""
+        showWelcome = true
+        screen = "home"
     }
 
     fun openProducts(filter: String = "Wszystkie") {

@@ -14,6 +14,7 @@ Na Windows można też użyć `gradlew.bat assembleDebug`. APK powstaje w `app/b
 
 ## Funkcje
 
+- Ekran powitalny przy pierwszym uruchomieniu, z możliwością ponownego otwarcia w ustawieniach.
 - Dodawanie, edycja i usuwanie produktów.
 - Zmiana ilości przyciskami + i - (0,1 kg/l lub 1 dla pozostałych jednostek).
 - Jednostki: szt., kg, g, l, ml, opak. Ilości ułamkowe dla miar wagi i objętości.

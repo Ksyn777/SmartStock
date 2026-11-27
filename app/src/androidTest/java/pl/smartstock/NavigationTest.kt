@@ -2,11 +2,32 @@ package pl.smartstock
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class NavigationTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    @Before fun enterApp() {
+        rule.waitUntil(10000) {
+            rule.onAllNodes(hasText("Zacznij używać")).fetchSemanticsNodes().isNotEmpty() ||
+                rule.onAllNodes(hasText("+ Dodaj produkt")).fetchSemanticsNodes().isNotEmpty()
+        }
+        if (rule.onAllNodes(hasText("Zacznij używać")).fetchSemanticsNodes().isNotEmpty()) {
+            rule.onNodeWithText("Zacznij używać").performClick()
+        }
+    }
+
+    @Test fun welcomeCanBeOpenedAgain() {
+        rule.waitUntil(10000) {
+            rule.onAllNodes(hasText("Ustawienia") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText("Ustawienia").performClick()
+        rule.onNodeWithText("Pokaż ponownie").performScrollTo().performClick()
+        rule.onNodeWithText("Zacznij używać").assertIsDisplayed().performClick()
+        rule.onNodeWithText("+ Dodaj produkt").assertExists()
+    }
 
     @Test fun openSettings() {
         rule.waitUntil(10000) {
